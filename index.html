@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07111f">
-<title>METRO DASH — Endless Runner</title>
+<title>METRO DASH — Subway Runner</title>
 <style>
-:root{color-scheme:dark;--cyan:#48e5ff;--gold:#ffd34e;--ink:#07111f}
+:root{color-scheme:dark;--cyan:#31d9f4;--gold:#ffd34e;--ink:#10263b}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;user-select:none}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #hud{position:fixed;inset:0;pointer-events:none;color:white;padding:calc(env(safe-area-inset-top) + 14px) 16px 16px}
@@ -26,9 +26,9 @@ button{border:0;cursor:pointer;font:inherit}.play{width:100%;border-radius:16px;
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud"><div class="top"><div class="brand">METRO<span>DASH</span></div><div class="stats"><div class="pill"><small>SCORE</small><b id="score">0</b></div><div class="pill"><small>COINS</small><b id="coins">0</b></div><button id="pause">Ⅱ</button></div></div></div>
+<div id="hud"><div class="top"><div class="brand">SUBWAY<span> DASH</span></div><div class="stats"><div class="pill"><small>SCORE</small><b id="score">0</b></div><div class="pill"><small>COINS</small><b id="coins">0</b></div><button id="pause">Ⅱ</button></div></div></div>
 <div id="mobile"><div class="pad"><button class="control" data-act="left">‹</button><button class="control" data-act="right">›</button></div><div class="pad"><button class="control" data-act="jump">↑</button><button class="control" data-act="slide">↓</button></div></div>
-<div id="overlay"><div class="panel"><div class="kicker">ENDLESS RUNNER</div><h1>METRO<br><em>DASH</em></h1><p>Rase durch die Neon-Metro, weiche Zügen und Hindernissen aus und sammle Coins. Wie weit schaffst du es?</p><button class="play" id="start">LOS GEHT'S</button><div class="hint">← → Spur wechseln · ↑ Springen · ↓ Rutschen<br>Am Handy: Wischen oder die Buttons benutzen</div></div></div>
+<div id="overlay"><div class="panel"><div class="kicker">THE CITY IS YOURS</div><h1>SUBWAY<br><em>DASH</em></h1><p>Renne durch die bunte Großstadt! Spring über Barrieren, rutsche unter Schildern durch und weiche den U-Bahnen aus. Sammle so viele Münzen wie möglich!</p><button class="play" id="start">LOS GEHT'S</button><div class="hint">← → Spur wechseln · ↑ Springen · ↓ Rutschen<br>Am Handy: Wischen oder die Buttons benutzen</div></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
@@ -58,16 +58,34 @@ function togglePause(){if(mode==='run'){mode='pause';overlay.style.display='grid
 pauseBtn.addEventListener('click',togglePause);
 function end(){mode='over';overlay.style.display='grid';overlay.querySelector('.kicker').textContent='RUN BEENDET';overlay.querySelector('h1').innerHTML='GAME<br><em>OVER</em>';overlay.querySelector('p').innerHTML='Score: <b>'+Math.floor(score)+'</b> · Coins: <b>'+coins+'</b><br>Noch ein Versuch?';startBtn.textContent='NOCHMAL SPIELEN';shake=12}
 function polygon(points,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fill()}
-function drawBackground(){const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#071323');sky.addColorStop(.55,'#163d59');sky.addColorStop(1,'#101c2b');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-ctx.fillStyle='#ffe9a8';ctx.shadowColor='#65dfff';ctx.shadowBlur=35;ctx.beginPath();ctx.arc(W*.78,H*.17,Math.min(W,H)*.045,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-for(let side of [-1,1]){for(let i=0;i<13;i++){let x=W/2+side*(W*.12+i*W*.075),h=H*(.12+(i%4)*.045),y=H*.49-h;ctx.fillStyle=i%2?'#102b40':'#0b2236';ctx.fillRect(x,y,W*.06,h);ctx.fillStyle='#4ce3ff55';for(let j=0;j<3;j++)for(let k=0;k<4;k++)ctx.fillRect(x+8+j*12,y+10+k*18,4,7)}}}
-function drawTrack(){polygon([[W*.5-W*.09,H*.32],[W*.5+W*.09,H*.32],[W*1.04,H],[W*-.04,H]],'#263b4a');polygon([[W*.5-W*.07,H*.32],[W*.5+W*.07,H*.32],[W*.94,H],[W*.06,H]],'#182b3a');
-for(let i=0;i<18;i++){let z=((i/18+world*.55)%1),y=roadY(z),rw=roadWidth(z);ctx.strokeStyle='#8aa5b344';ctx.lineWidth=1+z*4;ctx.beginPath();ctx.moveTo(W/2-rw,y);ctx.lineTo(W/2+rw,y);ctx.stroke()}
-for(let lane of [-.5,.5]){ctx.strokeStyle='#68dff477';ctx.lineWidth=1+world*0+2;ctx.setLineDash([12,14]);ctx.beginPath();ctx.moveTo(W/2+lane*roadWidth(.05),roadY(.05));ctx.lineTo(W/2+lane*roadWidth(1),H);ctx.stroke();ctx.setLineDash([])}
-}
+function drawBackground(){const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#54c9f3');sky.addColorStop(.48,'#b9ecf4');sky.addColorStop(1,'#f8c58a');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+// warm sun and distant skyline
+ctx.fillStyle='#fff4bf';ctx.beginPath();ctx.arc(W*.78,H*.16,Math.min(W,H)*.055,0,Math.PI*2);ctx.fill();
+for(let side of [-1,1]){for(let i=0;i<12;i++){let x=W/2+side*(W*.10+i*W*.073),h=H*(.13+(i%5)*.045),y=H*.49-h;ctx.fillStyle=['#427d91','#568b9b','#386f83','#6b9aa2'][i%4];ctx.fillRect(x,y,W*.067,h);ctx.fillStyle='#fff1b5';for(let j=0;j<3;j++)for(let k=0;k<5;k++)ctx.fillRect(x+7+j*W*.014,y+10+k*17,4,7);ctx.fillStyle='#e65d50';ctx.fillRect(x,y,W*.067,4);}}
+// distant overhead metro cables
+ctx.strokeStyle='#385c6b88';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,H*.39);ctx.quadraticCurveTo(W*.5,H*.33,W,H*.39);ctx.stroke();
+// colorful side walls and graffiti panels
+for(let side of [-1,1]){let x=side<0?0:W*.84;ctx.fillStyle=side<0?'#e7b45e':'#df795f';ctx.fillRect(x,H*.48,W*.16,H*.52);ctx.fillStyle='#fff3c9';ctx.font='900 italic '+Math.max(12,W*.025)+'px system-ui';ctx.fillText('DASH!',x+W*.025,H*.62);ctx.strokeStyle='#2bb6bd';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+W*.02,H*.68);ctx.lineTo(x+W*.12,H*.57);ctx.lineTo(x+W*.08,H*.76);ctx.stroke();}}
+function drawTrack(){polygon([[W*.5-W*.09,H*.32],[W*.5+W*.09,H*.32],[W*1.04,H],[W*-.04,H]],'#5b6264');polygon([[W*.5-W*.07,H*.32],[W*.5+W*.07,H*.32],[W*.94,H],[W*.06,H]],'#343f47');
+// sleepers across all three tracks
+for(let i=0;i<25;i++){let z=((i/25+world*.8)%1),y=roadY(z),rw=roadWidth(z);ctx.strokeStyle='#b88a5b';ctx.lineWidth=2+z*9;ctx.beginPath();ctx.moveTo(W/2-rw*.94,y);ctx.lineTo(W/2+rw*.94,y);ctx.stroke();}
+// polished rails and lane markings
+for(let lane of [-.56,0,.56]){let x1=W/2+lane*roadWidth(.05),x2=W/2+lane*roadWidth(1);ctx.strokeStyle=lane===0?'#d4dce0':'#b8c5c8';ctx.lineWidth=2+world*0+4;ctx.beginPath();ctx.moveTo(x1,roadY(.05));ctx.lineTo(x2,H);ctx.stroke();ctx.strokeStyle='#ffffff77';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x1-2,roadY(.05));ctx.lineTo(x2-5,H);ctx.stroke();}
+for(let lane of [-.5,.5]){ctx.strokeStyle='#f8d76c';ctx.lineWidth=2;ctx.setLineDash([10,12]);ctx.beginPath();ctx.moveTo(W/2+lane*roadWidth(.05),roadY(.05));ctx.lineTo(W/2+lane*roadWidth(1),H);ctx.stroke();ctx.setLineDash([])}}
 function drawCoin(o){const z=o.z,x=laneX(o.lane,z),y=roadY(z)-18-z*15,r=5+z*13;ctx.save();ctx.translate(x,y);ctx.rotate(world*2);ctx.fillStyle='#ffd34e';ctx.shadowColor='#ffbf27';ctx.shadowBlur=14;ctx.beginPath();ctx.ellipse(0,0,r*.72,r,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff0a0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,r*.35,r*.68,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
-function drawObstacle(o){let z=o.z,x=laneX(o.lane,z),y=roadY(z),s=.25+z*1.25;ctx.save();ctx.translate(x,y);if(o.type==='train'){let w=42*s+z*35,h=85*s+z*50;rounded(-w/2,-h,w,h,7*s+2);ctx.fillStyle='#e64e58';rounded(-w/2+4*s,-h+6*s,w-8*s,h*.22,4*s);ctx.fillStyle='#a8f3ff';for(let i=0;i<2;i++)rounded(-w*.34+i*w*.38,-h*.67,w*.25,h*.22,3*s);ctx.fillStyle='#ffdc6b';rounded(-w*.15,-h*.14,w*.3,h*.08,3*s)}else{let w=48*s+z*24,h=35*s+z*16;ctx.fillStyle='#ff9f43';rounded(-w/2,-h,w,h,5*s+2);ctx.fillStyle='#ffe1a0';ctx.fillRect(-w*.35,-h*.72,w*.7,h*.13)}ctx.restore()}
-function drawPlayer(){let x=W/2+player.x*roadWidth(.98)*.56,y=H*.83-player.jump*90,s=Math.min(W/390,1.35);ctx.save();ctx.translate(x,y);if(player.slide>0){ctx.rotate(-.08);ctx.fillStyle='#13c9e8';rounded(-23*s,-23*s,47*s,25*s,10*s);ctx.fillStyle='#f0c39b';ctx.beginPath();ctx.arc(17*s,-17*s,11*s,0,Math.PI*2);ctx.fill()}else{let bob=Math.sin(world*22)*2;ctx.translate(0,bob);ctx.strokeStyle='#071521';ctx.lineWidth=8*s;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8*s,-28*s);ctx.lineTo(-13*s,-3*s);ctx.moveTo(8*s,-28*s);ctx.lineTo(13*s,-3*s);ctx.stroke();ctx.strokeStyle='#19d3ee';ctx.lineWidth=10*s;ctx.beginPath();ctx.moveTo(-10*s,-52*s);ctx.lineTo(-12*s,-30*s);ctx.moveTo(10*s,-52*s);ctx.lineTo(12*s,-30*s);ctx.stroke();ctx.fillStyle='#16cbe6';rounded(-15*s,-67*s,30*s,39*s,8*s);ctx.strokeStyle='#f0c39b';ctx.lineWidth=6*s;ctx.beginPath();ctx.moveTo(-13*s,-60*s);ctx.lineTo(-22*s,-42*s+Math.sin(world*20)*5);ctx.moveTo(13*s,-60*s);ctx.lineTo(22*s,-42*s-Math.sin(world*20)*5);ctx.stroke();ctx.fillStyle='#f0c39b';ctx.beginPath();ctx.arc(0,-78*s,12*s,0,Math.PI*2);ctx.fill();ctx.fillStyle='#172c48';ctx.beginPath();ctx.arc(0,-83*s,12*s,Math.PI,Math.PI*2);ctx.fill()}ctx.restore()}
+function drawObstacle(o){let z=o.z,x=laneX(o.lane,z),y=roadY(z),s=.25+z*1.25;ctx.save();ctx.translate(x,y);if(o.type==='train'){let w=48*s+z*43,h=100*s+z*55;ctx.fillStyle='#263c4b';rounded(-w/2-4,-h+5,w+8,h,10*s+3);let g=ctx.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,'#e94d43');g.addColorStop(.5,'#ff7651');g.addColorStop(1,'#c83249');ctx.fillStyle=g;rounded(-w/2,-h,w,h,9*s+3);ctx.fillStyle='#ffd34e';ctx.fillRect(-w/2,-h*.78,w,h*.07);ctx.fillStyle='#a9f1ff';for(let i=0;i<2;i++){rounded(-w*.37+i*w*.42,-h*.62,w*.29,h*.22,4*s);ctx.fillStyle='#294e62';ctx.fillRect(-w*.35+i*w*.42,-h*.60,w*.25,h*.17);ctx.fillStyle='#a9f1ff'}ctx.fillStyle='#fff2c0';rounded(-w*.12,-h*.19,w*.24,h*.09,4*s);ctx.fillStyle='#202e3a';ctx.fillRect(-w*.38,-h*.04,w*.76,h*.04)}else{let w=54*s+z*28,h=40*s+z*18;ctx.fillStyle='#e64e43';rounded(-w/2,-h,w,h,5*s+2);ctx.fillStyle='#ffd45c';ctx.fillRect(-w*.43,-h*.72,w*.86,h*.15);ctx.fillStyle='#fff';ctx.font='900 '+(10*s+z*7)+'px system-ui';ctx.textAlign='center';ctx.fillText('JUMP!',0,-h*.35);ctx.fillStyle='#34495a';ctx.fillRect(-w*.42,-h*.08,w*.84,h*.08)}ctx.restore()}
+function drawPlayer(){let x=W/2+player.x*roadWidth(.98)*.56,y=H*.83-player.jump*90,s=Math.min(W/390,1.35),run=Math.sin(world*23);ctx.save();ctx.translate(x,y);if(player.slide>0){ctx.rotate(-.10);ctx.fillStyle='#f04e42';rounded(-27*s,-25*s,54*s,27*s,12*s);ctx.fillStyle='#172f45';rounded(-14*s,-19*s,30*s,15*s,5*s);ctx.fillStyle='#d99b72';ctx.beginPath();ctx.arc(19*s,-20*s,12*s,0,Math.PI*2);ctx.fill();ctx.restore();return}
+ctx.translate(0,Math.sin(world*22)*2);ctx.lineCap='round';ctx.strokeStyle='#263746';ctx.lineWidth=9*s;ctx.beginPath();ctx.moveTo(-7*s,-29*s);ctx.lineTo((-13+run*5)*s,-4*s);ctx.moveTo(7*s,-29*s);ctx.lineTo((13-run*5)*s,-4*s);ctx.stroke();ctx.fillStyle='#f4e8d0';rounded(-17*s,-8*s,14*s,7*s,3*s);rounded(4*s,-8*s,14*s,7*s,3*s);
+// bright sneakers and trousers
+ctx.fillStyle='#243b53';rounded(-13*s,-38*s,26*s,16*s,5*s);
+// backpack
+ctx.fillStyle='#f4a43b';rounded(9*s,-68*s,13*s,25*s,5*s);
+// hoodie torso
+ctx.fillStyle='#ed5147';rounded(-16*s,-70*s,32*s,40*s,9*s);ctx.fillStyle='#ffd35b';rounded(-5*s,-66*s,10*s,23*s,4*s);
+// swinging arms
+ctx.strokeStyle='#d99b72';ctx.lineWidth=7*s;ctx.beginPath();ctx.moveTo(-13*s,-63*s);ctx.lineTo((-23+run*5)*s,-43*s);ctx.moveTo(13*s,-63*s);ctx.lineTo((23-run*5)*s,-43*s);ctx.stroke();
+// face, hair and cap
+ctx.fillStyle='#d99b72';ctx.beginPath();ctx.arc(0,-83*s,13*s,0,Math.PI*2);ctx.fill();ctx.fillStyle='#263b52';ctx.beginPath();ctx.arc(0,-87*s,13*s,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-14*s,-87*s,28*s,4*s);ctx.fillStyle='#f7c744';rounded(-15*s,-94*s,30*s,7*s,4*s);ctx.fillStyle='#263b52';rounded(3*s,-91*s,18*s,4*s,3*s);ctx.restore()}
 function update(dt){if(mode!=='run')return;world+=dt*speed;speed=Math.min(.68,speed+dt*.004);score+=dt*speed*100;spawn-=dt;if(spawn<=0){spawn=Math.max(.48,1.05-speed*.65);spawnThing()}player.x+=(player.lane-player.x)*Math.min(1,dt*12);if(player.vy!==0||player.jump>0){player.jump+=player.vy*dt*3.2;player.vy-=dt*2.7;if(player.jump<=0){player.jump=0;player.vy=0}}if(player.slide>0)player.slide=Math.max(0,player.slide-dt);
 for(const o of obstacles){o.z+=dt*speed;if(!o.passed&&o.z>.91){o.passed=true;if(o.lane===player.lane){let safe=o.type==='barrier'?(player.jump>.42):(player.slide>.18);if(!safe){end();return}}}}
 for(const c of pickups){c.z+=dt*speed;if(!c.taken&&c.z>.88&&c.z<1.04&&c.lane===player.lane){c.taken=true;coins++}}
