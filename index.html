@@ -18,6 +18,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .kicker{color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:3px}.panel h1{font-size:clamp(38px,11vw,64px);line-height:.9;letter-spacing:-3px;margin:12px 0}.panel h1 em{color:var(--gold);font-style:normal}.panel p{color:#b6cbd8;line-height:1.55;font-size:14px;margin:16px auto 22px;max-width:330px}
 button{border:0;cursor:pointer;font:inherit}.play{width:100%;border-radius:16px;padding:16px;background:linear-gradient(100deg,#43e5ff,#80f4cb);color:#06202b;font-weight:1000;font-size:17px;box-shadow:0 8px 28px #34dfff55;letter-spacing:.5px}.hint{margin-top:16px;color:#8da9bb;font-size:11px;line-height:1.7}
 #pause{pointer-events:auto;border:1px solid #ffffff35;background:#071827b8;color:white;border-radius:12px;padding:8px 12px;font-weight:800}
+#warning{position:fixed;top:calc(env(safe-area-inset-top) + 76px);left:50%;transform:translateX(-50%);width:min(92vw,440px);padding:11px 15px;border:2px solid #ffffff55;border-radius:15px;background:#071827ef;color:#fff;text-align:center;font-weight:1000;font-size:clamp(13px,3.5vw,17px);letter-spacing:.3px;box-shadow:0 6px 24px #0007;display:none;z-index:5}
+#warning small{display:block;font-size:10px;letter-spacing:1.2px;color:#c5dbe8;margin-top:3px}
+#warning.jump{border-color:#ffd34e;background:#4a350def}
+#warning.train{border-color:#ff6b5d;background:#501b20ef}
 #mobile{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 16px);left:0;right:0;display:flex;justify-content:space-between;padding:0 20px;pointer-events:none}
 .pad{display:flex;gap:8px}.control{pointer-events:auto;width:54px;height:54px;border-radius:18px;border:1px solid #ffffff45;background:#0b2238b8;color:white;font-size:23px;font-weight:900;backdrop-filter:blur(8px);box-shadow:0 5px 18px #0005}
 #mobile .control:active{background:#48dfffa8;color:#05202a}
@@ -27,12 +31,13 @@ button{border:0;cursor:pointer;font:inherit}.play{width:100%;border-radius:16px;
 <body>
 <canvas id="game"></canvas>
 <div id="hud"><div class="top"><div class="brand">SUBWAY<span> DASH</span></div><div class="stats"><div class="pill"><small>SCORE</small><b id="score">0</b></div><div class="pill"><small>COINS</small><b id="coins">0</b></div><button id="pause">Ⅱ</button></div></div></div>
+<div id="warning" aria-live="polite"></div>
 <div id="mobile"><div class="pad"><button class="control" data-act="left">‹</button><button class="control" data-act="right">›</button></div><div class="pad"><button class="control" data-act="jump">↑</button><button class="control" data-act="slide">↓</button></div></div>
 <div id="overlay"><div class="panel"><div class="kicker">THE CITY IS YOURS</div><h1>SUBWAY<br><em>DASH</em></h1><p>Renne durch die bunte Großstadt! Spring über Barrieren, rutsche unter Schildern durch und weiche den U-Bahnen aus. Sammle so viele Münzen wie möglich!</p><button class="play" id="start">LOS GEHT'S</button><div class="hint">← → Spur wechseln · ↑ Springen · ↓ Rutschen<br>Am Handy: Wischen oder die Buttons benutzen</div></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const scoreEl=document.getElementById('score'),coinsEl=document.getElementById('coins'),overlay=document.getElementById('overlay'),startBtn=document.getElementById('start'),pauseBtn=document.getElementById('pause');
+const scoreEl=document.getElementById('score'),coinsEl=document.getElementById('coins'),overlay=document.getElementById('overlay'),startBtn=document.getElementById('start'),pauseBtn=document.getElementById('pause'),warningEl=document.getElementById('warning');
 let W=0,H=0,dpr=1,last=0,mode='menu',score=0,coins=0,speed=0.34,spawn=0,world=0,shake=0;
 const player={lane:0,x:0,jump:0,vy:0,slide:0,dead:false};
 let obstacles=[],pickups=[];
@@ -86,10 +91,11 @@ ctx.fillStyle='#ed5147';rounded(-16*s,-70*s,32*s,40*s,9*s);ctx.fillStyle='#ffd35
 ctx.strokeStyle='#d99b72';ctx.lineWidth=7*s;ctx.beginPath();ctx.moveTo(-13*s,-63*s);ctx.lineTo((-23+run*5)*s,-43*s);ctx.moveTo(13*s,-63*s);ctx.lineTo((23-run*5)*s,-43*s);ctx.stroke();
 // face, hair and cap
 ctx.fillStyle='#d99b72';ctx.beginPath();ctx.arc(0,-83*s,13*s,0,Math.PI*2);ctx.fill();ctx.fillStyle='#263b52';ctx.beginPath();ctx.arc(0,-87*s,13*s,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-14*s,-87*s,28*s,4*s);ctx.fillStyle='#f7c744';rounded(-15*s,-94*s,30*s,7*s,4*s);ctx.fillStyle='#263b52';rounded(3*s,-91*s,18*s,4*s,3*s);ctx.restore()}
+function updateWarning(){const next=obstacles.filter(o=>o.z>.12&&o.z<.96).sort((a,b)=>a.z-b.z)[0];if(!next){warningEl.style.display='none';return}const laneName=['LINKS','MITTE','RECHTS'][next.lane+1];const sameLane=next.lane===player.lane;let main='',sub='';if(next.type==='barrier'){warningEl.className='jump';main=sameLane?'🟡 SPRINGEN!':'BARRIERE AUF '+laneName+' SPUR';sub=sameLane?'JETZT NACH OBEN WISCHEN ↑':'Du bist auf einer anderen Spur – weiter aufpassen';}else{warningEl.className='train';main='🚆 ZUG AUF DER '+laneName+' SPUR';sub=sameLane?(player.lane===-1?'→ WECHSLE ZUR MITTE':player.lane===1?'← WECHSLE ZUR MITTE':'← LINKS ODER RECHTS WECHSELN →'):'ZUG = SPUR BLOCKIERT · NICHT DARAUF SPRINGEN';}if(next.z>.78)sub='JETZT! · '+sub;warningEl.innerHTML=main+'<small>'+sub+'</small>';warningEl.style.display='block'}
 function update(dt){if(mode!=='run')return;world+=dt*speed;speed=Math.min(.68,speed+dt*.004);score+=dt*speed*100;spawn-=dt;if(spawn<=0){spawn=Math.max(.48,1.05-speed*.65);spawnThing()}player.x+=(player.lane-player.x)*Math.min(1,dt*12);if(player.vy!==0||player.jump>0){player.jump+=player.vy*dt*3.2;player.vy-=dt*2.7;if(player.jump<=0){player.jump=0;player.vy=0}}if(player.slide>0)player.slide=Math.max(0,player.slide-dt);
 for(const o of obstacles){o.z+=dt*speed;if(!o.passed&&o.z>.91){o.passed=true;if(o.lane===player.lane){let safe=o.type==='barrier'?(player.jump>.42):(player.slide>.18);if(!safe){end();return}}}}
 for(const c of pickups){c.z+=dt*speed;if(!c.taken&&c.z>.88&&c.z<1.04&&c.lane===player.lane){c.taken=true;coins++}}
-obstacles=obstacles.filter(o=>o.z<1.15);pickups=pickups.filter(c=>c.z<1.12&&!c.taken);updateHud()}
+obstacles=obstacles.filter(o=>o.z<1.15);pickups=pickups.filter(c=>c.z<1.12&&!c.taken);updateHud();updateWarning()}
 function render(){ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.88}drawBackground();drawTrack();const items=[...obstacles.map(o=>({z:o.z,obj:o,type:'o'})),...pickups.map(o=>({z:o.z,obj:o,type:'c'}))].sort((a,b)=>a.z-b.z);for(const it of items){if(it.type==='c')drawCoin(it.obj);else drawObstacle(it.obj)}drawPlayer();ctx.restore();if(mode==='run'){ctx.fillStyle='#ffffff18';ctx.fillRect(0,H-4,W,4);ctx.fillStyle='#48e5ff';ctx.fillRect(0,H-4,W*Math.min(1,speed/.68),4)}}
 function loop(t){const dt=Math.min(.035,(t-last)/1000||0);last=t;update(dt);render();requestAnimationFrame(loop)}
 requestAnimationFrame(t=>{last=t;loop(t)});
