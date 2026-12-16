@@ -148,7 +148,19 @@ c.restore();
 }
 function warning(){let o=obs.filter(v=>v.z>.12&&v.z<.98).sort((a,b)=>a.z-b.z)[0],el=$('warning');if(!o){el.style.display='none';return}let lane=['LINKS','MITTE','RECHTS'][o.l+1],same=o.l===p.lane;el.className=o.t==='barrier'?'jump':'train';el.innerHTML=o.t==='barrier'?(same?'🟡 BARRIERE! SPRINGEN':'BARRIERE AUF '+lane+' SPUR')+'<small>'+(same?'JETZT NACH OBEN WISCHEN ↑':'Auf deiner Spur bleiben und aufpassen')+'</small>':'🚆 ZUG AUF '+lane+'<small>'+(same?'JETZT SPUR WECHSELN! ← →':'GLEIS BLOCKIERT · AUSWEICHEN')+'</small>';el.style.display='block'}
 function update(dt){if(state!=='run')return;clock+=dt;score+=dt*speed*100;speed=Math.min(.68,speed+dt*.004);spawn-=dt;if(spawn<=0){spawnStuff();spawn=Math.max(.48,1.12-speed*.65)}p.x+=(p.lane-p.x)*Math.min(1,dt*12);if(p.vy||p.jump){p.jump+=p.vy*dt*3.1;p.vy-=dt*2.7;if(p.jump<=0){p.jump=0;p.vy=0}}if(p.slide>0)p.slide=Math.max(0,p.slide-dt);
-for(let o of obs){o.z+=dt*speed;if(!o.done&&o.z>.91){o.done=true;if(o.l===p.lane){let safe=o.t==='barrier'?p.jump>.43:p.slide>.18;if(!safe){end();return}}}}
+for(let o of obs){
+ o.z+=dt*speed;
+ // Kollision nur, wenn der Spieler wirklich im schmalen Bereich des Hindernisses steht.
+ if(!o.done&&o.z>.93){
+   o.done=true;
+   const sameLane=Math.abs(p.x-o.l)<.34;
+   if(sameLane){
+     // Die niedrige Absperrung hat eine kleinere Trefferzone; ein sauberer Sprung reicht.
+     const safe=o.t==='barrier'?p.jump>.34:p.slide>.18;
+     if(!safe){end();return}
+   }
+ }
+}
 for(let o of cash){o.z+=dt*speed;if(!o.got&&o.z>.87&&o.z<1.04&&o.l===p.lane){o.got=true;coins++}}
 while(obs.length&&obs[0].z>1.2)obs.shift();while(cash.length&&cash[0].z>1.15)cash.shift();$('score').textContent=Math.floor(score).toLocaleString('de-DE');$('coins').textContent=coins;warning()}
 function render(){c.save();if(shake>0){c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.88}background();track();let things=[...obs.map(o=>({o,z:o.z,t:0})),...cash.map(o=>({o,z:o.z,t:1}))].sort((a,b)=>a.z-b.z);for(let a of things)if(a.t)drawCoin(a.o);else drawObstacle(a.o);drawPlayer();c.restore();if(state==='run'){c.fillStyle='#fff9';c.fillRect(0,H-4,W,4);c.fillStyle='#ffe052';c.fillRect(0,H-4,W*Math.min(1,speed/.68),4)}}
