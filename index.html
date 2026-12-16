@@ -77,7 +77,7 @@ function makeBarrier(lane,z){let g=new THREE.Group();box(2.05,.8,.42,mat(0xe9423
 function makeCoins(lane,z){for(let i=0;i<7;i++){const g=new THREE.Group();let coin=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.12,24),mat(0xffca22,.25,.55));coin.rotation.x=Math.PI/2;g.add(coin);let inner=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,8,20),mat(0xffef8c));g.add(inner);g.position.set(laneX[lane],1.15,z-i*2.15);scene.add(g);coinObjects.push({mesh:g,lane,z:z-i*2.15,got:false})}}
 const laneX=[-3.1,0,3.1];let state='menu',score=0,coins=0,speed=17,spawn=2,clock=0,playerLane=1,jump=0,jumpV=0,slide=0,runTime=0,shake=0;
 function reset(){score=coins=0;speed=17;spawn=2;playerLane=1;jump=jumpV=slide=clock=runTime=0;loseHoverboard();for(const a of [...obstacles,...coinObjects,...trains])scene.remove(a.mesh);obstacles.length=coinObjects.length=trains.length=0;addTrain(-1,-18,0xf4f3e8);addTrain(1,-43,0xe63c3e);player.position.x=0;$('score').textContent='0';$('coins').textContent='0';}
-function act(a){if(state!=='run')return;if(a==='left')playerLane=Math.max(0,playerLane-1);if(a==='right')playerLane=Math.min(2,playerLane+1);if(a==='jump'&&jump===0&&slide<=0)jumpV=8.5;if(a==='slide'&&jump===0)slide=.38}
+function act(a){if(state!=='run')return;if(a==='left')playerLane=Math.max(0,playerLane-1);if(a==='right')playerLane=Math.min(2,playerLane+1);if(a==='jump'&&jump===0){slide=0;jumpV=8.5}if(a==='slide'&&jump===0)slide=.38}
 
 let sx=0,sy=0,pointerStart=0,maxMove=0,lastTap=0;
 renderer.domElement.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;pointerStart=performance.now();maxMove=0});
