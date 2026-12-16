@@ -28,7 +28,8 @@ const box=(w,h,d,m,x,y,z,parent=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeo
 const cylinder=(r1,r2,h,m,x,y,z,parent=scene,seg=10)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o};
 const ground=box(100,.5,190,mats.ground,0,-.55,-55); 
 // Tracks, sleepers, rails and ballast, extending far into the distance
-for(let lane=-1;lane<=1;lane++){const x=lane*3.1;box(2.85,.18,190,mats.gravel,x,-.27,-55);for(let side of [-1,1]){box(.17,.24,190,mats.steel,x+side*.78,-.08,-55);box(.22,.2,190,mats.dark,x+side*.78,.045,-55)}for(let i=0;i<58;i++)box(2.7,.16,.42,mats.wood,x,-.12,-i*3.25+3)}
+const sleepers=[];
+for(let lane=-1;lane<=1;lane++){const x=lane*3.1;box(2.85,.18,190,mats.gravel,x,-.27,-55);for(let side of [-1,1]){box(.17,.24,190,mats.steel,x+side*.78,-.08,-55);box(.22,.2,190,mats.dark,x+side*.78,.045,-55)}for(let i=0;i<58;i++){const sleeper=box(2.7,.16,.42,mats.wood,x,-.12,-i*3.25+3);sleepers.push({mesh:sleeper,z:-i*3.25+3})}}
 // City skyline and colorful low-rise buildings
 const buildingColors=[0xf1a45c,0x55a9a0,0xe66b68,0x6d91bc,0xe6c16c,0x6eaf77,0xc17da4];
 for(let side of [-1,1]){for(let i=0;i<19;i++){const z=-i*7-7,x=side*(8.7+(i%3)*1.25),w=3.2+(i%3)*.65,h=5+(i%5)*1.35;const b=box(w,h,5,mat(buildingColors[i%buildingColors.length]),x,h/2-.2,z);box(w+.15,.25,5.15,mat(0xffd36b),x,h-.25,z);for(let yy=1.2;yy<h-1;yy+=1.55)for(let xx=-w/2+.5;xx<w/2-.3;xx+=1.05)box(.48,.72,.07,mats.glass,x+xx,yy,z-2.54);box(w*.65,.22,.35,mat(0xf5eee0),x,h*.55,z-2.7)}}
@@ -65,13 +66,13 @@ player.position.x+=(laneX[playerLane]-player.position.x)*Math.min(1,dt*13);if(ju
 runTime+=dt*speed*.55;legs.forEach((l,i)=>{l.rotation.x=Math.sin(runTime+(i*Math.PI))*0.72});arms.forEach((a,i)=>{a.rotation.x=Math.sin(runTime+(i*Math.PI)+Math.PI)*.65});
 for(const o of obstacles){o.z+=speed*dt;o.mesh.position.z=o.z;if(!o.hit&&o.z>2.3&&o.z<4.2&&Math.abs(player.position.x-laneX[o.lane])<1.12){o.hit=true;let safe=o.type==='barrier'?jump>.82:slide>.3;if(!safe){gameOver();return}}}
 for(const o of coinObjects){o.z+=speed*dt;o.mesh.position.z=o.z;o.mesh.rotation.y+=dt*3;if(!o.got&&o.z>2&&o.z<4.3&&Math.abs(player.position.x-laneX[o.lane])<1.25){o.got=true;coins++;scene.remove(o.mesh)}}
-for(const t of trains){t.z+=speed*dt;t.mesh.position.z=t.z;if(t.z>3&&t.z<13&&Math.abs(player.position.x-laneX[t.lane])<1.45){gameOver();return}}
+for(const t of trains){t.z+=speed*dt;t.mesh.position.z=t.z;if(t.z>3&&t.z<13&&Math.abs(player.position.x-t.lane*3.1)<1.45){gameOver();return}}
 for(let arr of [obstacles,coinObjects,trains])for(let i=arr.length-1;i>=0;i--)if(arr[i].z>18){scene.remove(arr[i].mesh);arr.splice(i,1)}
-// Scroll city props, track remains visually continuous
-for(const child of scene.children){if(child.userData.scroll){child.position.z+=speed*dt;if(child.position.z>12)child.position.z-=180}}
+// Move the sleepers toward the camera so the runner visibly runs straight forward.
+for(const item of sleepers){item.z+=speed*dt;if(item.z>5)item.z-=188;item.mesh.position.z=item.z}
 $('score').textContent=Math.floor(score).toLocaleString('de-DE');$('coins').textContent=coins;
 }
 const clock3=new THREE.Clock();let last=performance.now();
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock3.getDelta(),.04);update(dt);camera.position.x+=(player.position.x*.22-camera.position.x)*.04;camera.lookAt(player.position.x*.22,1.35,-8);renderer.render(scene,camera)}animate();
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock3.getDelta(),.04);update(dt);camera.position.x=0;camera.lookAt(0,1.35,-8);renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
 </script></body></html>
