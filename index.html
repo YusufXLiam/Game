@@ -1,170 +1,77 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101b2c">
-<title>SUBWAY DASH</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#12b9ec"><title>SUBWAY DASH 3D</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bdcf0;font-family:Arial,system-ui,sans-serif;touch-action:none;user-select:none}canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;inset:0;padding:calc(env(safe-area-inset-top) + 12px) 14px 14px;pointer-events:none;color:white;text-shadow:0 2px 5px #172b3b99}
-.top{display:flex;justify-content:space-between;align-items:flex-start}.logo{font-weight:1000;font-style:italic;font-size:clamp(23px,6vw,39px);letter-spacing:-2px;color:#fff;text-shadow:3px 4px 0 #087eae,5px 7px 0 #063b68}.logo span{color:#ffe14c}.scores{display:flex;gap:7px}.score{min-width:72px;padding:7px 10px;text-align:center;border-radius:13px;background:#102e48d9;border:2px solid #ffffff66;box-shadow:0 4px 0 #071c2d66}.score small{display:block;font-size:9px;letter-spacing:1.5px;font-weight:900;color:#b9eaff}.score b{font-size:20px}#pause{pointer-events:auto;border:2px solid #ffffff77;border-radius:12px;background:#102e48dd;color:white;font-size:18px;font-weight:900;width:42px;height:42px}
-#overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#071a2b66;color:#fff}.panel{width:min(430px,100%);text-align:center;padding:27px 22px 23px;border:3px solid #fff;border-radius:26px;background:linear-gradient(160deg,#22b7db,#0877ad 58%,#06456f);box-shadow:0 10px 0 #063c62,0 24px 60px #06192d88}.tag{font-weight:1000;letter-spacing:3px;color:#ffeb69;font-size:12px}.panel h1{font-size:clamp(43px,12vw,68px);font-style:italic;line-height:.83;letter-spacing:-4px;margin:14px 0;text-shadow:4px 5px 0 #06436c}.panel h1 em{font-style:normal;color:#ffe14c}.panel p{font-size:14px;line-height:1.5;margin:18px auto;color:#e4faff;max-width:330px}.play{width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(#fff36d,#ffb928);color:#553300;font-size:19px;font-weight:1000;box-shadow:0 6px 0 #b66b13}.hint{font-size:11px;line-height:1.8;color:#d4f4ff;margin-top:16px}
-#warning{position:fixed;top:calc(env(safe-area-inset-top) + 72px);left:50%;transform:translateX(-50%);width:min(90vw,410px);padding:10px 13px;border:3px solid #fff;border-radius:13px;background:#e64b37;color:white;text-align:center;font-weight:1000;font-size:16px;box-shadow:0 5px 0 #8e2c29;display:none;z-index:5;text-shadow:0 2px 3px #7d201c}#warning small{display:block;font-size:10px;letter-spacing:1px;margin-top:3px;color:#fff5d5}#warning.jump{background:#ffbf28;color:#593700;box-shadow:0 5px 0 #a86a08;text-shadow:none}#mobile{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;display:flex;justify-content:space-between;padding:0 15px;pointer-events:none}.pad{display:flex;gap:8px}.control{pointer-events:auto;width:52px;height:52px;border-radius:16px;border:2px solid #fff9;background:#123957c9;color:white;font-size:25px;font-weight:1000;box-shadow:0 4px 0 #071e32aa;touch-action:none}
-@media(min-width:850px){#mobile{opacity:.55}}
-</style>
-</head>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#20bde9;font-family:Arial,sans-serif;touch-action:none;user-select:none}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 12px;pointer-events:none;color:#fff;text-shadow:0 2px 4px #1238}.top{display:flex;justify-content:space-between;align-items:flex-start}.logo{font-size:clamp(22px,6vw,36px);font-weight:1000;font-style:italic;letter-spacing:-2px;text-shadow:3px 4px #0872a9}.logo span{color:#ffe33e}.scores{display:flex;gap:6px}.score{min-width:61px;text-align:center;padding:6px 8px;border:2px solid #fff9;border-radius:12px;background:#075078c9;box-shadow:0 3px #063650}.score small{display:block;font-size:9px;font-weight:900;letter-spacing:1px;color:#b8f3ff}.score b{font-size:20px}#pause{pointer-events:auto;border:2px solid white;border-radius:11px;background:#075078;color:white;width:40px;height:40px;font-size:18px;font-weight:bold}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#032b4870;color:white}.panel{width:min(420px,100%);text-align:center;padding:25px 22px;border:3px solid white;border-radius:25px;background:linear-gradient(155deg,#28c9ed,#0876b5 70%,#06456d);box-shadow:0 9px #06416b,0 25px 60px #001c3b88}.tag{font-weight:1000;letter-spacing:3px;color:#ffe66a;font-size:12px}.panel h1{font-size:clamp(42px,12vw,66px);font-style:italic;line-height:.84;letter-spacing:-4px;margin:14px 0;text-shadow:4px 5px #06436c}.panel h1 em{font-style:normal;color:#ffe14c}.panel p{font-size:14px;line-height:1.5;color:#e5faff}.play{width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(#fff36d,#ffb928);color:#553300;font-size:19px;font-weight:1000;box-shadow:0 6px #b66b13}.hint{font-size:11px;line-height:1.8;color:#d4f4ff;margin-top:14px}
+#mobile{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 13px);left:0;right:0;display:flex;justify-content:space-between;padding:0 13px;pointer-events:none}.pad{display:flex;gap:8px}.control{pointer-events:auto;width:52px;height:52px;border-radius:16px;border:2px solid #fff9;background:#075078bd;color:white;font-size:25px;font-weight:1000;touch-action:none}
+#tip{position:fixed;top:20%;left:50%;transform:translateX(-50%);padding:8px 13px;border-radius:12px;background:#ffcd39;color:#503500;font-weight:1000;display:none}
+</style></head>
 <body>
-<canvas id="game"></canvas>
 <div id="hud"><div class="top"><div class="logo">SUBWAY <span>DASH!</span></div><div class="scores"><div class="score"><small>SCORE</small><b id="score">0</b></div><div class="score"><small>COINS</small><b id="coins">0</b></div><button id="pause">Ⅱ</button></div></div></div>
-<div id="warning" aria-live="polite"></div>
+<div id="tip">AUSWEICHEN!</div>
 <div id="mobile"><div class="pad"><button class="control" data-act="left">‹</button><button class="control" data-act="right">›</button></div><div class="pad"><button class="control" data-act="jump">↑</button><button class="control" data-act="slide">↓</button></div></div>
-<div id="overlay"><div class="panel"><div class="tag">READY · SET · RUN!</div><h1>SUBWAY<br><em>DASH!</em></h1><p>Weiche den Zügen aus, spring über Absperrungen und sammle glänzende Münzen auf den drei Gleisen!</p><button class="play" id="start">▶ LOS GEHT'S</button><div class="hint">← → Spur wechseln · ↑ Springen · ↓ Rutschen<br>Auf dem Handy einfach in die Richtung wischen</div></div></div>
-<script>
-(()=> {
-const canvas=document.getElementById('game'),c=canvas.getContext('2d'),$=id=>document.getElementById(id);
-let W,H,D,last=0,state='menu',score=0,coins=0,speed=.34,clock=0,spawn=0,shake=0;
-const p={lane:0,x:0,jump:0,vy:0,slide:0},obs=[],cash=[];
-function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*D;canvas.height=H*D;c.setTransform(D,0,0,D,0,0)}addEventListener('resize',resize);resize();
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function floorY(z){return H*.32+Math.pow(z,1.65)*H*.73}
-function half(z){return W*(.075+.43*z)}
-function laneX(l,z){return W/2+l*half(z)*.68}
-function poly(a,col){c.fillStyle=col;c.beginPath();c.moveTo(...a[0]);for(let i=1;i<a.length;i++)c.lineTo(...a[i]);c.closePath();c.fill()}
-function rr(x,y,w,h,r,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
-function start(){score=coins=0;speed=.34;clock=0;spawn=.35;obs.length=cash.length=0;Object.assign(p,{lane:0,x:0,jump:0,vy:0,slide:0});$('score').textContent='0';$('coins').textContent='0';state='run';$('overlay').style.display='none';$('warning').style.display='none';last=performance.now()}
-function end(){state='over';$('overlay').style.display='grid';$('overlay').querySelector('.tag').textContent='RUN BEENDET';$('overlay').querySelector('h1').innerHTML='GAME<br><em>OVER!</em>';$('overlay').querySelector('p').textContent='Score: '+Math.floor(score)+' · Münzen: '+coins+' — schaffst du mehr?';$('start').textContent='↻ NOCHMAL';shake=10}
-function act(a){if(state!=='run')return;if(a==='left')p.lane=clamp(p.lane-1,-1,1);if(a==='right')p.lane=clamp(p.lane+1,-1,1);if(a==='jump'&&p.jump===0&&p.slide<=0)p.vy=1.08;if(a==='slide'&&p.jump===0)p.slide=.68}
+<div id="overlay"><div class="panel"><div class="tag">3D ENDLESS RUNNER</div><h1>SUBWAY<br><em>DASH!</em></h1><p>Renne durch die Stadt, weiche Zügen aus und sammle Münzen!</p><button class="play" id="start">▶ LOS GEHT'S</button><div class="hint">← → Spur wechseln · ↑ Springen · ↓ Rutschen<br>Auf dem Handy in die Richtung wischen</div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x54cdf5);scene.fog=new THREE.Fog(0x54cdf5,34,125);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,220);camera.position.set(0,5.3,10.5);camera.lookAt(0,1.3,-8);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9f3ff,0x96623b,2.1));const sun=new THREE.DirectionalLight(0xfff1d0,3.0);sun.position.set(-8,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const mats={ground:mat(0x92745a),gravel:mat(0x777b79),wood:mat(0x62412d),steel:mat(0x9caeb7,.3,.8),dark:mat(0x293d4d),yellow:mat(0xffd12e,.5),red:mat(0xf04442),blue:mat(0x087bb5),glass: new THREE.MeshStandardMaterial({color:0x9eeaff,metalness:.25,roughness:.18}),white:mat(0xf3f3e8),green:mat(0x219b61),skin:mat(0xc98760),pants:mat(0x233d68),shirt:mat(0xe4e9e9)};
+const box=(w,h,d,m,x,y,z,parent=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
+const cylinder=(r1,r2,h,m,x,y,z,parent=scene,seg=10)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o};
+const ground=box(100,.5,190,mats.ground,0,-.55,-55); 
+// Tracks, sleepers, rails and ballast, extending far into the distance
+for(let lane=-1;lane<=1;lane++){const x=lane*3.1;box(2.85,.18,190,mats.gravel,x,-.27,-55);for(let side of [-1,1]){box(.17,.24,190,mats.steel,x+side*.78,-.08,-55);box(.22,.2,190,mats.dark,x+side*.78,.045,-55)}for(let i=0;i<58;i++)box(2.7,.16,.42,mats.wood,x,-.12,-i*3.25+3)}
+// City skyline and colorful low-rise buildings
+const buildingColors=[0xf1a45c,0x55a9a0,0xe66b68,0x6d91bc,0xe6c16c,0x6eaf77,0xc17da4];
+for(let side of [-1,1]){for(let i=0;i<19;i++){const z=-i*7-7,x=side*(8.7+(i%3)*1.25),w=3.2+(i%3)*.65,h=5+(i%5)*1.35;const b=box(w,h,5,mat(buildingColors[i%buildingColors.length]),x,h/2-.2,z);box(w+.15,.25,5.15,mat(0xffd36b),x,h-.25,z);for(let yy=1.2;yy<h-1;yy+=1.55)for(let xx=-w/2+.5;xx<w/2-.3;xx+=1.05)box(.48,.72,.07,mats.glass,x+xx,yy,z-2.54);box(w*.65,.22,.35,mat(0xf5eee0),x,h*.55,z-2.7)}}
+// Palms along the sidewalks
+for(let side of [-1,1])for(let i=0;i<16;i++){let x=side*(7.5+(i%2)*.7),z=-i*9-5; cylinder(.16,.27,3.4,mat(0x87512c),x,1.35,z);for(let a=0;a<7;a++){let leaf=box(.16,.09,2.5,mat(a%2?0x169b59:0x29b968),x+Math.cos(a*Math.PI/3.5)*.8,3.05,z+Math.sin(a*Math.PI/3.5)*.8);leaf.rotation.y=a*Math.PI/3.5;leaf.rotation.x=-.25}}
+// Overhead poles and cables
+for(let side of [-1,1])for(let i=0;i<14;i++){let z=-i*13;box(.13,7,.13,mat(0x52636c),side*5.7,3.2,z);box(2.3,.12,.12,mat(0x52636c),side*4.7,6.1,z);const wire= new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,13,6),mat(0x354956));wire.position.set(side*4.7,6.25,z-6.5);wire.rotation.x=Math.PI/2;scene.add(wire)}
+// Player model, viewed from behind
+const player=new THREE.Group();scene.add(player);player.position.set(0,0,3.2);
+const torso=box(.72,.9,.42,mats.shirt,0,1.45,0,player);box(.18,.75,.47,mats.blue,-.2,1.48,.02,player);box(.18,.75,.47,mats.blue,.2,1.48,.02,player);
+box(.43,.48,.43,mats.skin,0,2.17,0,player);const hair= new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),mat(0x30271f));hair.position.set(0,2.35,0);player.add(hair);
+const backpack=box(.54,.65,.25,mat(0xe44c32),0,1.52,.32,player);
+const arms=[],legs=[];for(let s of [-1,1]){let arm=box(.22,.72,.24,mats.skin,s*.49,1.48,0,player);arms.push(arm);let leg=box(.27,.75,.3,mats.pants,s*.2,.48,0,player);legs.push(leg);box(.34,.18,.52,mat(0xf2f1e7),s*.2,.12,-.08,player)}
+// Train models: detailed blue/white commuter trains
+function makeTrain(color=0xf5f2e7){const g=new THREE.Group();const body=box(2.55,3.15,13,mat(color),0,1.9,0,g);box(2.58,.22,13.05,mat(0xffd42f),0,3.48,0,g);box(2.58,.28,13.05,mat(0x2d4559),0,.38,0,g);for(let z=-5.4;z<=5.4;z+=2.05){box(.035,1.02,.04,mat(0x536d80),-1.29,2.1,z,g);for(let s of [-1,1])box(.055,1.08,.08,mat(0x526a7a),s*1.29,2.1,z,g);for(let s of [-1,1]){let win=box(.04,.9,1.35,mats.glass,s*1.285,2.45,z,g);}}const front=box(1.7,1.05,.08,mat(0x233c50),0,2.2,-6.53,g);box(.8,.58,.1,mats.glass,0,2.43,-6.59,g);for(let s of [-1,1]){box(.24,.18,.12,mat(0xfff3a5),s*.92,1.15,-6.58,g);cylinder(.25,.25,.16,mat(0x202c38),s*.82,.23,-4,g,12)}return g}
+const trains=[];function addTrain(lane,z,color){const t=makeTrain(color);t.position.set(lane*3.1,0,z);scene.add(t);trains.push({mesh:t,lane,z,active:true})}
+addTrain(-1,-18,0xf4f3e8);addTrain(1,-43,0xe63c3e);
+const obstacles=[],coinObjects=[];
+function makeBarrier(lane,z){let g=new THREE.Group();box(2.05,.8,.42,mat(0xe94236),0,.48,0,g);box(2.1,.16,.48,mat(0xffe052),0,.55,-.03,g);for(let i=-2;i<=2;i++)box(.22,.63,.08,mats.white,i*.38,.48,-.25,g);box(.22,.6,.22,mats.dark,-.8,.3,0,g);box(.22,.6,.22,mats.dark,.8,.3,0,g);g.position.set(lane*3.1,0,z);scene.add(g);obstacles.push({mesh:g,lane,z,type:'barrier',hit:false})}
+function makeCoins(lane,z){for(let i=0;i<7;i++){const g=new THREE.Group();let coin=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.12,24),mat(0xffca22,.25,.55));coin.rotation.x=Math.PI/2;g.add(coin);let inner=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,8,20),mat(0xffef8c));g.add(inner);g.position.set(lane*3.1,1.15,z-i*2.15);scene.add(g);coinObjects.push({mesh:g,lane,z:z-i*2.15,got:false})}}
+const laneX=[-3.1,0,3.1];let state='menu',score=0,coins=0,speed=17,spawn=2,clock=0,playerLane=1,jump=0,jumpV=0,slide=0,runTime=0,shake=0;
+function reset(){score=coins=0;speed=17;spawn=2;playerLane=1;jump=jumpV=slide=clock=runTime=0;for(const a of [...obstacles,...coinObjects,...trains])scene.remove(a.mesh);obstacles.length=coinObjects.length=trains.length=0;addTrain(-1,-18,0xf4f3e8);addTrain(1,-43,0xe63c3e);player.position.x=0;$('score').textContent='0';$('coins').textContent='0';}
+function act(a){if(state!=='run')return;if(a==='left')playerLane=Math.max(0,playerLane-1);if(a==='right')playerLane=Math.min(2,playerLane+1);if(a==='jump'&&jump===0&&slide<=0)jumpV=8.5;if(a==='slide'&&jump===0)slide=.8}
 document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();act(b.dataset.act)}));
-let sx=0,sy=0,pid=null;canvas.addEventListener('pointerdown',e=>{if(state!=='run')return;sx=e.clientX;sy=e.clientY;pid=e.pointerId;try{canvas.setPointerCapture(pid)}catch(_){}});canvas.addEventListener('pointerup',e=>{if(pid!==e.pointerId)return;let dx=e.clientX-sx,dy=e.clientY-sy;pid=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;if(Math.abs(dx)>Math.abs(dy))act(dx>0?'right':'left');else act(dy<0?'jump':'slide')});canvas.addEventListener('pointercancel',()=>pid=null);
-addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k))e.preventDefault();if(k==='arrowleft'||k==='a')act('left');if(k==='arrowright'||k==='d')act('right');if(k==='arrowup'||k==='w'||k===' ')act('jump');if(k==='arrowdown'||k==='s')act('slide');if(k==='escape'||k==='p')pause()});
-$('start').onclick=()=>{if(state==='pause'){state='run';$('overlay').style.display='none';last=performance.now()}else start()};
-function pause(){if(state==='run'){state='pause';$('overlay').style.display='grid';$('overlay').querySelector('.tag').textContent='KURZE PAUSE';$('overlay').querySelector('h1').innerHTML='TAKE<br><em>A BREAK</em>';$('overlay').querySelector('p').textContent='Dein Run wartet auf dich.';$('start').textContent='▶ WEITER'}else if(state==='pause'){state='run';$('overlay').style.display='none';last=performance.now()}}$('pause').onclick=pause;
-function spawnStuff(){let l=Math.floor(Math.random()*3)-1,t=Math.random()<.30?'coins':Math.random()<.56?'barrier':'train';if(t==='coins'){for(let i=0;i<6;i++)cash.push({l,z:-.05-i*.07,got:false})}else obs.push({l,z:-.06,t,done:false})}
-function background(){
-let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#52c9f3');g.addColorStop(.55,'#c7f1e9');g.addColorStop(1,'#ffd08a');c.fillStyle=g;c.fillRect(0,0,W,H);
-c.fillStyle='#fff3bb';c.beginPath();c.arc(W*.78,H*.14,Math.min(W,H)*.055,0,7);c.fill();
-// far skyline
-for(let side of [-1,1])for(let i=0;i<11;i++){let x=W/2+side*(W*.12+i*W*.082),w=W*.055,h=H*(.085+(i%4)*.032),y=H*.49-h;c.fillStyle=['#3989a0','#f19b62','#6b9d91','#6d83aa'][i%4];c.fillRect(x,y,w,h);c.fillStyle='#fff0b1';for(let r=0;r<4;r++)for(let q=0;q<2;q++)c.fillRect(x+8+q*w*.42,y+10+r*15,6,8);c.fillStyle='#f8df8d';c.fillRect(x,y,w,5)}
-// close colorful station walls
-c.fillStyle='#f1a94f';c.fillRect(0,H*.48,W*.105,H*.52);c.fillStyle='#e65d59';c.fillRect(W*.895,H*.48,W*.105,H*.52);
-for(let side of [0,1]){let x=side?W*.90:W*.02;c.fillStyle='#fff2c4';c.font='1000 italic '+Math.max(12,W*.025)+'px Arial';c.fillText('DASH',x,H*.61);c.strokeStyle='#00a6b8';c.lineWidth=5;c.beginPath();c.moveTo(x,H*.68);c.lineTo(x+W*.07,H*.59);c.lineTo(x+W*.04,H*.76);c.stroke()}
+let sx=0,sy=0;renderer.domElement.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});renderer.domElement.addEventListener('pointerup',e=>{let dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;if(Math.abs(dx)>Math.abs(dy))act(dx>0?'right':'left');else act(dy<0?'jump':'slide')});
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')act('left');if(k==='arrowright'||k==='d')act('right');if(k==='arrowup'||k==='w'||k===' ')act('jump');if(k==='arrowdown'||k==='s')act('slide');if(k==='p'||k==='escape')pause()});
+function start(){reset();state='run';$('overlay').style.display='none'}
+function pause(){if(state==='run'){state='pause';$('overlay').style.display='grid';$('overlay').querySelector('.tag').textContent='PAUSE';$('overlay').querySelector('h1').innerHTML='TAKE<br><em>A BREAK</em>';$('overlay').querySelector('p').textContent='Dein Run wartet auf dich.';$('start').textContent='▶ WEITER'}else if(state==='pause'){state='run';$('overlay').style.display='none';last=performance.now()}}
+$('start').onclick=()=>{if(state==='pause'){state='run';$('overlay').style.display='none';last=performance.now()}else start()};$('pause').onclick=pause;
+function gameOver(){state='over';$('overlay').style.display='grid';$('overlay').querySelector('.tag').textContent='RUN BEENDET';$('overlay').querySelector('h1').innerHTML='GAME<br><em>OVER!</em>';$('overlay').querySelector('p').textContent='Score: '+Math.floor(score)+' · Münzen: '+coins;$('start').textContent='↻ NOCHMAL'}
+function spawnStuff(){let lane=Math.floor(Math.random()*3);if(Math.random()<.48)makeCoins(lane,-105);else makeBarrier(lane,-105);if(Math.random()<.22)addTrain(lane,-145,Math.random()<.5?0xf4f3e8:0xe9433e)}
+function update(dt){if(state!=='run')return;clock+=dt;score+=dt*speed*5;speed=Math.min(29,speed+dt*.22);spawn-=dt;if(spawn<=0){spawnStuff();spawn=2.3+Math.random()*1.1}
+player.position.x+=(laneX[playerLane]-player.position.x)*Math.min(1,dt*13);if(jumpV||jump){jump+=jumpV*dt;jumpV-=22*dt;if(jump<=0){jump=0;jumpV=0}}if(slide>0)slide=Math.max(0,slide-dt);player.position.y=jump+(slide>0?-.45:0);
+runTime+=dt*speed*.55;legs.forEach((l,i)=>{l.rotation.x=Math.sin(runTime+(i*Math.PI))*0.72});arms.forEach((a,i)=>{a.rotation.x=Math.sin(runTime+(i*Math.PI)+Math.PI)*.65});
+for(const o of obstacles){o.z+=speed*dt;o.mesh.position.z=o.z;if(!o.hit&&o.z>2.3&&o.z<4.2&&Math.abs(player.position.x-laneX[o.lane])<1.12){o.hit=true;let safe=o.type==='barrier'?jump>.82:slide>.3;if(!safe){gameOver();return}}}
+for(const o of coinObjects){o.z+=speed*dt;o.mesh.position.z=o.z;o.mesh.rotation.y+=dt*3;if(!o.got&&o.z>2&&o.z<4.3&&Math.abs(player.position.x-laneX[o.lane])<1.25){o.got=true;coins++;scene.remove(o.mesh)}}
+for(const t of trains){t.z+=speed*dt;t.mesh.position.z=t.z;if(t.z>3&&t.z<13&&Math.abs(player.position.x-laneX[t.lane])<1.45){gameOver();return}}
+for(let arr of [obstacles,coinObjects,trains])for(let i=arr.length-1;i>=0;i--)if(arr[i].z>18){scene.remove(arr[i].mesh);arr.splice(i,1)}
+// Scroll city props, track remains visually continuous
+for(const child of scene.children){if(child.userData.scroll){child.position.z+=speed*dt;if(child.position.z>12)child.position.z-=180}}
+$('score').textContent=Math.floor(score).toLocaleString('de-DE');$('coins').textContent=coins;
 }
-function track(){
- // Breites Schotterbett mit klaren drei Gleisen
- poly([[W*.5-W*.08,H*.32],[W*.5+W*.08,H*.32],[W*1.03,H],[W*-.03,H]],'#6c7479');
- poly([[W*.5-W*.067,H*.32],[W*.5+W*.067,H*.32],[W*.94,H],[W*.06,H]],'#343c43');
- // Schotterstreifen an den Seiten
- poly([[W*.5-W*.08,H*.32],[W*.5-W*.067,H*.32],[W*.06,H],[W*-.03,H]],'#b2a08a');
- poly([[W*.5+W*.067,H*.32],[W*.5+W*.08,H*.32],[W*1.03,H],[W*.94,H]],'#b2a08a');
- // Kleine Schottersteine am Rand des Gleisbetts
- for(let i=0;i<34;i++){
-   let z=((i/34+clock*speed*.32)%1),y=floorY(z),w=half(z);
-   c.fillStyle=i%2?'#8f8a7c':'#c0ad91';
-   c.beginPath();c.ellipse(W/2+(i%2?1:-1)*w*.91,y,1+z*3,1+z*2,0,0,Math.PI*2);c.fill();
- }
- // Schwellen: werden nach vorne breiter und laufen unter allen drei Gleisen durch
- for(let i=0;i<25;i++){
-   let z=((i/25+clock*speed*.85)%1),y=floorY(z),w=half(z);
-   let thick=1.2+z*8,span=w*.94;
-   c.fillStyle='#252d32';
-   c.beginPath();c.moveTo(W/2-span,y-thick);c.lineTo(W/2+span,y-thick);c.lineTo(W/2+span*.98,y+thick);c.lineTo(W/2-span*.98,y+thick);c.closePath();c.fill();
-   c.strokeStyle='#98714d';c.lineWidth=1+z*2;
-   c.beginPath();c.moveTo(W/2-span*.96,y-thick*.45);c.lineTo(W/2+span*.96,y-thick*.45);c.stroke();
- }
- // Zwei massive Metallschienen pro Spur, mit dunkler Seite und Lichtkante
- for(let l of [-1,0,1]){
-   let center=l*.68, gap=.155;
-   for(let side of [-1,1]){
-     let x0=W/2+(center+side*gap)*half(.02);
-     let x1=W/2+(center+side*gap)*half(1);
-     c.lineCap='butt';
-     c.strokeStyle='#202a32';c.lineWidth=7;
-     c.beginPath();c.moveTo(x0,floorY(.02));c.lineTo(x1,H);c.stroke();
-     c.strokeStyle='#aebbc2';c.lineWidth=4.2;
-     c.beginPath();c.moveTo(x0,floorY(.02));c.lineTo(x1,H);c.stroke();
-     c.strokeStyle='#f1f5ef';c.lineWidth=1.15;
-     c.beginPath();c.moveTo(x0-1,floorY(.02));c.lineTo(x1-2,H);c.stroke();
-   }
-   // Kleine Befestigungsplatten an den Schwellen
-   for(let i=0;i<19;i++){
-     let z=((i/19+clock*speed*.85)%1),y=floorY(z),w=half(z);
-     for(let side of [-1,1]){
-       let x=W/2+(center+side*gap)*w;
-       let rw=1.5+z*3.5,rh=1+z*2;
-       rr(x-rw,y-rh,rw*2,rh*2,1,'#59636a');
-       c.fillStyle='#d5dadd';c.beginPath();c.arc(x,y,0.7+z*1.1,0,Math.PI*2);c.fill();
-     }
-   }
- }
-}
-function drawCoin(o){let x=laneX(o.l,o.z),y=floorY(o.z)-18-o.z*12,r=5+o.z*12;c.save();c.translate(x,y);c.rotate(Math.sin(clock*4)*.2);c.shadowColor='#ffe44c';c.shadowBlur=15;c.fillStyle='#ffcf28';c.beginPath();c.ellipse(0,0,r*.68,r,0,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle='#fff4a8';c.lineWidth=2;c.beginPath();c.ellipse(0,0,r*.32,r*.7,0,0,Math.PI*2);c.stroke();c.restore()}
-function drawTrain(o,x,y,s){let w=49*s+o.z*48,h=116*s+o.z*60;rr(x-w/2-5,y-h+7,w+10,h,12*s,'#273b4c');let g=c.createLinearGradient(x-w/2,0,x+w/2,0);g.addColorStop(0,'#d83e49');g.addColorStop(.5,'#ff7651');g.addColorStop(1,'#c42e4c');rr(x-w/2,y-h,w,h,12*s,g);rr(x-w*.43,y-h*.78,w*.86,h*.12,5*s,'#ffd54d');for(let i=0;i<2;i++){rr(x-w*.38+i*w*.43,y-h*.60,w*.30,h*.23,5*s,'#a8e9f4');rr(x-w*.35+i*w*.43,y-h*.57,w*.24,h*.17,3*s,'#244e66')}rr(x-w*.13,y-h*.20,w*.26,h*.09,4*s,'#fff2bd');rr(x-w*.35,y-h*.04,w*.7,h*.045,2*s,'#263847')}
-function drawBarrier(x,y,s){let w=62*s,h=43*s;rr(x-w/2,y-h,w,h,5*s,'#e84b3e');rr(x-w*.44,y-h*.72,w*.88,h*.17,2*s,'#ffe05b');c.fillStyle='white';c.font='1000 '+(11*s)+'px Arial';c.textAlign='center';c.fillText('JUMP!',x,y-h*.35);rr(x-w*.43,y-h*.08,w*.86,h*.10,2*s,'#384b57');}
-function drawObstacle(o){let x=laneX(o.l,o.z),y=floorY(o.z),s=.25+o.z*1.45;c.save();if(o.t==='train')drawTrain(o,x,y,s);else drawBarrier(x,y,s);c.restore()}
-function drawPlayer(){
-let x=W/2+p.x*half(.97)*.68,y=H*.83-p.jump*94,s=Math.min(W/430,1.15)*.78,run=Math.sin(clock*19);
-c.save();c.translate(x,y);
-if(p.slide>0){
-  c.save();c.rotate(-.08);
-  rr(-28*s,-25*s,56*s,24*s,9*s,'#263b50');
-  rr(-11*s,-22*s,30*s,13*s,5*s,'#e7e9ed');
-  c.fillStyle='#b97855';c.beginPath();c.arc(22*s,-19*s,10*s,0,Math.PI*2);c.fill();
-  c.restore();c.restore();return;
-}
-// ground shadow
-c.fillStyle='#142d3b55';c.beginPath();c.ellipse(0,0,19*s,5*s,0,0,Math.PI*2);c.fill();
-// legs with shaded trousers and running stride
-c.lineCap='round';
-c.strokeStyle='#202b3c';c.lineWidth=8*s;
-c.beginPath();c.moveTo(-5*s,-31*s);c.lineTo((-10+run*4)*s,-13*s);c.lineTo((-14+run*7)*s,-4*s);
-c.moveTo(5*s,-31*s);c.lineTo((10-run*4)*s,-13*s);c.lineTo((14-run*7)*s,-4*s);c.stroke();
-rr((-22+run*7)*s,-7*s,15*s,6*s,2*s,'#e7e8e8');rr((8-run*7)*s,-7*s,15*s,6*s,2*s,'#e7e8e8');
-// jacket torso, layered shadows and seams
-rr(-12*s,-58*s,24*s,29*s,6*s,'#172d43');
-let jacket=c.createLinearGradient(-12*s,-55*s,12*s,-30*s);jacket.addColorStop(0,'#e6e9ed');jacket.addColorStop(.48,'#aeb9c4');jacket.addColorStop(1,'#66788a');
-rr(-10*s,-57*s,20*s,27*s,5*s,jacket);
-rr(-2*s,-55*s,4*s,24*s,2*s,'#34485d');
-rr(-8*s,-48*s,5*s,8*s,2*s,'#f0f1f2');rr(3*s,-48*s,5*s,8*s,2*s,'#f0f1f2');
-// arms bent naturally
-c.lineCap='round';c.lineWidth=5*s;
-c.strokeStyle='#526579';c.beginPath();
-c.moveTo(-10*s,-53*s);c.lineTo((-17+run*3)*s,-42*s);c.lineTo((-12+run*5)*s,-34*s);
-c.moveTo(10*s,-53*s);c.lineTo((17-run*3)*s,-42*s);c.lineTo((12-run*5)*s,-34*s);c.stroke();
-c.fillStyle='#b97855';
-c.beginPath();c.arc((-12+run*5)*s,-33*s,3.2*s,0,Math.PI*2);c.arc((12-run*5)*s,-33*s,3.2*s,0,Math.PI*2);c.fill();
-// neck and face
-rr(-3.5*s,-65*s,7*s,10*s,2*s,'#a96849');
-let skin=c.createRadialGradient(-3*s,-75*s,1*s,0,-75*s,11*s);skin.addColorStop(0,'#e0a27c');skin.addColorStop(1,'#9b5b40');
-c.fillStyle=skin;c.beginPath();c.ellipse(0,-75*s,9*s,12*s,0,0,Math.PI*2);c.fill();
-// ears, hair and facial details
-c.fillStyle='#a96849';c.beginPath();c.arc(-9*s,-75*s,2.4*s,0,Math.PI*2);c.arc(9*s,-75*s,2.4*s,0,Math.PI*2);c.fill();
-c.fillStyle='#24252b';c.beginPath();c.moveTo(-9*s,-78*s);c.quadraticCurveTo(-11*s,-91*s,0,-89*s);c.quadraticCurveTo(11*s,-91*s,9*s,-77*s);c.lineTo(5*s,-81*s);c.lineTo(1*s,-84*s);c.lineTo(-3*s,-80*s);c.lineTo(-7*s,-81*s);c.closePath();c.fill();
-c.fillStyle='#292b31';c.beginPath();c.arc(-3*s,-75*s,0.9*s,0,Math.PI*2);c.arc(3*s,-75*s,0.9*s,0,Math.PI*2);c.fill();
-c.strokeStyle='#75432f';c.lineWidth=1*s;c.beginPath();c.moveTo(-2*s,-69*s);c.quadraticCurveTo(0,-68*s,2*s,-69*s);c.stroke();
-// backpack straps
-c.strokeStyle='#d5a34d';c.lineWidth=2*s;c.beginPath();c.moveTo(-8*s,-55*s);c.lineTo(-6*s,-37*s);c.moveTo(8*s,-55*s);c.lineTo(6*s,-37*s);c.stroke();
-c.restore();
-}
-function warning(){let o=obs.filter(v=>v.z>.12&&v.z<.98).sort((a,b)=>a.z-b.z)[0],el=$('warning');if(!o){el.style.display='none';return}let lane=['LINKS','MITTE','RECHTS'][o.l+1],same=o.l===p.lane;el.className=o.t==='barrier'?'jump':'train';el.innerHTML=o.t==='barrier'?(same?'🟡 BARRIERE! SPRINGEN':'BARRIERE AUF '+lane+' SPUR')+'<small>'+(same?'JETZT NACH OBEN WISCHEN ↑':'Auf deiner Spur bleiben und aufpassen')+'</small>':'🚆 ZUG AUF '+lane+'<small>'+(same?'JETZT SPUR WECHSELN! ← →':'GLEIS BLOCKIERT · AUSWEICHEN')+'</small>';el.style.display='block'}
-function update(dt){if(state!=='run')return;clock+=dt;score+=dt*speed*100;speed=Math.min(.68,speed+dt*.004);spawn-=dt;if(spawn<=0){spawnStuff();spawn=Math.max(.48,1.12-speed*.65)}p.x+=(p.lane-p.x)*Math.min(1,dt*12);if(p.vy||p.jump){p.jump+=p.vy*dt*3.1;p.vy-=dt*2.7;if(p.jump<=0){p.jump=0;p.vy=0}}if(p.slide>0)p.slide=Math.max(0,p.slide-dt);
-for(let o of obs){
- o.z+=dt*speed;
- // Kollision nur, wenn der Spieler wirklich im schmalen Bereich des Hindernisses steht.
- if(!o.done&&o.z>.93){
-   o.done=true;
-   const sameLane=Math.abs(p.x-o.l)<.34;
-   if(sameLane){
-     // Die niedrige Absperrung hat eine kleinere Trefferzone; ein sauberer Sprung reicht.
-     const safe=o.t==='barrier'?p.jump>.34:p.slide>.18;
-     if(!safe){end();return}
-   }
- }
-}
-for(let o of cash){o.z+=dt*speed;if(!o.got&&o.z>.87&&o.z<1.04&&o.l===p.lane){o.got=true;coins++}}
-while(obs.length&&obs[0].z>1.2)obs.shift();while(cash.length&&cash[0].z>1.15)cash.shift();$('score').textContent=Math.floor(score).toLocaleString('de-DE');$('coins').textContent=coins;warning()}
-function render(){c.save();if(shake>0){c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.88}background();track();let things=[...obs.map(o=>({o,z:o.z,t:0})),...cash.map(o=>({o,z:o.z,t:1}))].sort((a,b)=>a.z-b.z);for(let a of things)if(a.t)drawCoin(a.o);else drawObstacle(a.o);drawPlayer();c.restore();if(state==='run'){c.fillStyle='#fff9';c.fillRect(0,H-4,W,4);c.fillStyle='#ffe052';c.fillRect(0,H-4,W*Math.min(1,speed/.68),4)}}
-function loop(t){let dt=Math.min(.035,(t-last)/1000||0);last=t;update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(t=>{last=t;loop(t)});
-})();
-</script>
-</body></html>
+const clock3=new THREE.Clock();let last=performance.now();
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock3.getDelta(),.04);update(dt);camera.position.x+=(player.position.x*.22-camera.position.x)*.04;camera.lookAt(player.position.x*.22,1.35,-8);renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+</script></body></html>
