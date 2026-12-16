@@ -51,12 +51,52 @@ c.fillStyle='#f1a94f';c.fillRect(0,H*.48,W*.105,H*.52);c.fillStyle='#e65d59';c.f
 for(let side of [0,1]){let x=side?W*.90:W*.02;c.fillStyle='#fff2c4';c.font='1000 italic '+Math.max(12,W*.025)+'px Arial';c.fillText('DASH',x,H*.61);c.strokeStyle='#00a6b8';c.lineWidth=5;c.beginPath();c.moveTo(x,H*.68);c.lineTo(x+W*.07,H*.59);c.lineTo(x+W*.04,H*.76);c.stroke()}
 }
 function track(){
-poly([[W*.5-W*.08,H*.32],[W*.5+W*.08,H*.32],[W*1.03,H],[W*-.03,H]],'#69747a');
-poly([[W*.5-W*.067,H*.32],[W*.5+W*.067,H*.32],[W*.94,H],[W*.06,H]],'#343e48');
-// gravel shoulders
-poly([[W*.5-W*.08,H*.32],[W*.5-W*.067,H*.32],[W*.06,H],[W*-.03,H]],'#b2a08a');poly([[W*.5+W*.067,H*.32],[W*.5+W*.08,H*.32],[W*1.03,H],[W*.94,H]],'#b2a08a');
-for(let i=0;i<26;i++){let z=((i/26+clock*speed*.8)%1),y=floorY(z),w=half(z);c.strokeStyle='#b88b60';c.lineWidth=1+z*9;c.beginPath();c.moveTo(W/2-w,y);c.lineTo(W/2+w,y);c.stroke()}
-for(let l of [-1,0,1]){let off=l*.68;c.strokeStyle='#cbd7d8';c.lineWidth=2+5*.4;c.beginPath();c.moveTo(W/2+off*half(.02),floorY(.02));c.lineTo(W/2+off*half(1),H);c.stroke();c.strokeStyle='#f3e5a5';c.lineWidth=1;c.beginPath();c.moveTo(W/2+off*half(.02)-3,floorY(.02));c.lineTo(W/2+off*half(1)-7,H);c.stroke()}
+ // Breites Schotterbett mit klaren drei Gleisen
+ poly([[W*.5-W*.08,H*.32],[W*.5+W*.08,H*.32],[W*1.03,H],[W*-.03,H]],'#6c7479');
+ poly([[W*.5-W*.067,H*.32],[W*.5+W*.067,H*.32],[W*.94,H],[W*.06,H]],'#343c43');
+ // Schotterstreifen an den Seiten
+ poly([[W*.5-W*.08,H*.32],[W*.5-W*.067,H*.32],[W*.06,H],[W*-.03,H]],'#b2a08a');
+ poly([[W*.5+W*.067,H*.32],[W*.5+W*.08,H*.32],[W*1.03,H],[W*.94,H]],'#b2a08a');
+ // Kleine Schottersteine am Rand des Gleisbetts
+ for(let i=0;i<34;i++){
+   let z=((i/34+clock*speed*.32)%1),y=floorY(z),w=half(z);
+   c.fillStyle=i%2?'#8f8a7c':'#c0ad91';
+   c.beginPath();c.ellipse(W/2+(i%2?1:-1)*w*.91,y,1+z*3,1+z*2,0,0,Math.PI*2);c.fill();
+ }
+ // Schwellen: werden nach vorne breiter und laufen unter allen drei Gleisen durch
+ for(let i=0;i<25;i++){
+   let z=((i/25+clock*speed*.85)%1),y=floorY(z),w=half(z);
+   let thick=1.2+z*8,span=w*.94;
+   c.fillStyle='#252d32';
+   c.beginPath();c.moveTo(W/2-span,y-thick);c.lineTo(W/2+span,y-thick);c.lineTo(W/2+span*.98,y+thick);c.lineTo(W/2-span*.98,y+thick);c.closePath();c.fill();
+   c.strokeStyle='#98714d';c.lineWidth=1+z*2;
+   c.beginPath();c.moveTo(W/2-span*.96,y-thick*.45);c.lineTo(W/2+span*.96,y-thick*.45);c.stroke();
+ }
+ // Zwei massive Metallschienen pro Spur, mit dunkler Seite und Lichtkante
+ for(let l of [-1,0,1]){
+   let center=l*.68, gap=.155;
+   for(let side of [-1,1]){
+     let x0=W/2+(center+side*gap)*half(.02);
+     let x1=W/2+(center+side*gap)*half(1);
+     c.lineCap='butt';
+     c.strokeStyle='#202a32';c.lineWidth=7;
+     c.beginPath();c.moveTo(x0,floorY(.02));c.lineTo(x1,H);c.stroke();
+     c.strokeStyle='#aebbc2';c.lineWidth=4.2;
+     c.beginPath();c.moveTo(x0,floorY(.02));c.lineTo(x1,H);c.stroke();
+     c.strokeStyle='#f1f5ef';c.lineWidth=1.15;
+     c.beginPath();c.moveTo(x0-1,floorY(.02));c.lineTo(x1-2,H);c.stroke();
+   }
+   // Kleine Befestigungsplatten an den Schwellen
+   for(let i=0;i<19;i++){
+     let z=((i/19+clock*speed*.85)%1),y=floorY(z),w=half(z);
+     for(let side of [-1,1]){
+       let x=W/2+(center+side*gap)*w;
+       let rw=1.5+z*3.5,rh=1+z*2;
+       rr(x-rw,y-rh,rw*2,rh*2,1,'#59636a');
+       c.fillStyle='#d5dadd';c.beginPath();c.arc(x,y,0.7+z*1.1,0,Math.PI*2);c.fill();
+     }
+   }
+ }
 }
 function drawCoin(o){let x=laneX(o.l,o.z),y=floorY(o.z)-18-o.z*12,r=5+o.z*12;c.save();c.translate(x,y);c.rotate(Math.sin(clock*4)*.2);c.shadowColor='#ffe44c';c.shadowBlur=15;c.fillStyle='#ffcf28';c.beginPath();c.ellipse(0,0,r*.68,r,0,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle='#fff4a8';c.lineWidth=2;c.beginPath();c.ellipse(0,0,r*.32,r*.7,0,0,Math.PI*2);c.stroke();c.restore()}
 function drawTrain(o,x,y,s){let w=49*s+o.z*48,h=116*s+o.z*60;rr(x-w/2-5,y-h+7,w+10,h,12*s,'#273b4c');let g=c.createLinearGradient(x-w/2,0,x+w/2,0);g.addColorStop(0,'#d83e49');g.addColorStop(.5,'#ff7651');g.addColorStop(1,'#c42e4c');rr(x-w/2,y-h,w,h,12*s,g);rr(x-w*.43,y-h*.78,w*.86,h*.12,5*s,'#ffd54d');for(let i=0;i<2;i++){rr(x-w*.38+i*w*.43,y-h*.60,w*.30,h*.23,5*s,'#a8e9f4');rr(x-w*.35+i*w*.43,y-h*.57,w*.24,h*.17,3*s,'#244e66')}rr(x-w*.13,y-h*.20,w*.26,h*.09,4*s,'#fff2bd');rr(x-w*.35,y-h*.04,w*.7,h*.045,2*s,'#263847')}
