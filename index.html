@@ -32,9 +32,11 @@ const sleepers=[];
 for(let lane=-1;lane<=1;lane++){const x=lane*3.1;box(2.85,.18,190,mats.gravel,x,-.27,-55);for(let side of [-1,1]){box(.17,.24,190,mats.steel,x+side*.78,-.08,-55);box(.22,.2,190,mats.dark,x+side*.78,.045,-55)}for(let i=0;i<58;i++){const sleeper=box(2.7,.16,.42,mats.wood,x,-.12,-i*3.25+3);sleepers.push({mesh:sleeper,z:-i*3.25+3})}}
 // City skyline and colorful low-rise buildings
 const buildingColors=[0xf1a45c,0x55a9a0,0xe66b68,0x6d91bc,0xe6c16c,0x6eaf77,0xc17da4];
-for(let side of [-1,1]){for(let i=0;i<19;i++){const z=-i*7-7,x=side*(8.7+(i%3)*1.25),w=3.2+(i%3)*.65,h=5+(i%5)*1.35;const b=box(w,h,5,mat(buildingColors[i%buildingColors.length]),x,h/2-.2,z);box(w+.15,.25,5.15,mat(0xffd36b),x,h-.25,z);for(let yy=1.2;yy<h-1;yy+=1.55)for(let xx=-w/2+.5;xx<w/2-.3;xx+=1.05)box(.48,.72,.07,mats.glass,x+xx,yy,z-2.54);box(w*.65,.22,.35,mat(0xf5eee0),x,h*.55,z-2.7)}}
+const movingBuildings=[];
+for(let side of [-1,1]){for(let i=0;i<19;i++){const z=-i*7-7,x=side*(8.7+(i%3)*1.25),w=3.2+(i%3)*.65,h=5+(i%5)*1.35;const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(w,h,5,mat(buildingColors[i%buildingColors.length]),0,h/2-.2,0,g);box(w+.15,.25,5.15,mat(0xffd36b),0,h-.25,0,g);for(let yy=1.2;yy<h-1;yy+=1.55)for(let xx=-w/2+.5;xx<w/2-.3;xx+=1.05)box(.48,.72,.07,mats.glass,xx,yy,-2.54,g);box(w*.65,.22,.35,mat(0xf5eee0),0,h*.55,-2.7,g);movingBuildings.push({mesh:g,z,side})}}
 // Palms along the sidewalks
-for(let side of [-1,1])for(let i=0;i<16;i++){let x=side*(7.5+(i%2)*.7),z=-i*9-5; cylinder(.16,.27,3.4,mat(0x87512c),x,1.35,z);for(let a=0;a<7;a++){let leaf=box(.16,.09,2.5,mat(a%2?0x169b59:0x29b968),x+Math.cos(a*Math.PI/3.5)*.8,3.05,z+Math.sin(a*Math.PI/3.5)*.8);leaf.rotation.y=a*Math.PI/3.5;leaf.rotation.x=-.25}}
+const movingPalms=[];
+for(let side of [-1,1])for(let i=0;i<16;i++){let x=side*(7.5+(i%2)*.7),z=-i*9-5;const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(.16,.27,3.4,mat(0x87512c),0,1.35,0,g);for(let a=0;a<7;a++){let leaf=box(.16,.09,2.5,mat(a%2?0x169b59:0x29b968),Math.cos(a*Math.PI/3.5)*.8,3.05,Math.sin(a*Math.PI/3.5)*.8,g);leaf.rotation.y=a*Math.PI/3.5;leaf.rotation.x=-.25}movingPalms.push({mesh:g,z,side})}
 // Overhead poles and cables
 for(let side of [-1,1])for(let i=0;i<14;i++){let z=-i*13;box(.13,7,.13,mat(0x52636c),side*5.7,3.2,z);box(2.3,.12,.12,mat(0x52636c),side*4.7,6.1,z);const wire= new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,13,6),mat(0x354956));wire.position.set(side*4.7,6.25,z-6.5);wire.rotation.x=Math.PI/2;scene.add(wire)}
 // Player model, viewed from behind
@@ -68,8 +70,10 @@ for(const o of obstacles){o.z+=speed*dt;o.mesh.position.z=o.z;if(!o.hit&&o.z>2.3
 for(const o of coinObjects){o.z+=speed*dt;o.mesh.position.z=o.z;o.mesh.rotation.y+=dt*3;if(!o.got&&o.z>2&&o.z<4.3&&Math.abs(player.position.x-laneX[o.lane])<1.25){o.got=true;coins++;scene.remove(o.mesh)}}
 for(const t of trains){t.z+=speed*dt;t.mesh.position.z=t.z;if(t.z>3&&t.z<13&&Math.abs(player.position.x-t.lane*3.1)<1.45){gameOver();return}}
 for(let arr of [obstacles,coinObjects,trains])for(let i=arr.length-1;i>=0;i--)if(arr[i].z>18){scene.remove(arr[i].mesh);arr.splice(i,1)}
-// Move the sleepers toward the camera so the runner visibly runs straight forward.
+// Scroll sleepers, buildings and palms toward the camera to create forward motion.
 for(const item of sleepers){item.z+=speed*dt;if(item.z>5)item.z-=188;item.mesh.position.z=item.z}
+for(const item of movingBuildings){item.z+=speed*dt;if(item.z>14)item.z-=140;item.mesh.position.z=item.z}
+for(const item of movingPalms){item.z+=speed*dt;if(item.z>14)item.z-=153;item.mesh.position.z=item.z}
 $('score').textContent=Math.floor(score).toLocaleString('de-DE');$('coins').textContent=coins;
 }
 const clock3=new THREE.Clock();let last=performance.now();
