@@ -20,18 +20,18 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x54cdf5);scene.fog=new THREE.Fog(0x54cdf5,34,125);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x45c9f5);scene.fog=new THREE.Fog(0x45c9f5,42,145);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,220);camera.position.set(0,5.3,10.5);camera.lookAt(0,1.3,-8);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc9f3ff,0x96623b,2.1));const sun=new THREE.DirectionalLight(0xfff1d0,3.0);sun.position.set(-8,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const mats={ground:mat(0x92745a),gravel:mat(0x777b79),wood:mat(0x62412d),steel:mat(0x9caeb7,.3,.8),dark:mat(0x293d4d),yellow:mat(0xffd12e,.5),red:mat(0xf04442),blue:mat(0x087bb5),glass: new THREE.MeshStandardMaterial({color:0x9eeaff,metalness:.25,roughness:.18}),white:mat(0xf3f3e8),green:mat(0x219b61),skin:mat(0xc98760),pants:mat(0x233d68),shirt:mat(0xe4e9e9)};
+const mats={ground:mat(0x92745a),gravel:mat(0x777b79),wood:mat(0x62412d),steel:mat(0xc2d5df,.22,.85),dark:mat(0x293d4d),yellow:mat(0xffd12e,.5),red:mat(0xf04442),blue:mat(0x087bb5),glass: new THREE.MeshStandardMaterial({color:0x9eeaff,metalness:.25,roughness:.18}),white:mat(0xf3f3e8),green:mat(0x219b61),skin:mat(0xc98760),pants:mat(0x233d68),shirt:mat(0xe4e9e9)};
 const box=(w,h,d,m,x,y,z,parent=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
 const cylinder=(r1,r2,h,m,x,y,z,parent=scene,seg=10)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o};
 const ground=box(100,.5,190,mats.ground,0,-.55,-55); 
 // Tracks, sleepers, rails and ballast, extending far into the distance
 const sleepers=[];
-for(let lane=-1;lane<=1;lane++){const x=lane*3.1;box(2.85,.18,190,mats.gravel,x,-.27,-55);for(let side of [-1,1]){box(.17,.24,190,mats.steel,x+side*.78,-.08,-55);box(.22,.2,190,mats.dark,x+side*.78,.045,-55)}for(let i=0;i<58;i++){const sleeper=box(2.7,.16,.42,mats.wood,x,-.12,-i*3.25+3);sleepers.push({mesh:sleeper,z:-i*3.25+3})}}
+for(let lane=-1;lane<=1;lane++){const x=lane*3.1;box(2.85,.18,190,mats.gravel,x,-.27,-55);for(let side of [-1,1]){box(.2,.25,190,mats.steel,x+side*.78,-.08,-55);box(.24,.2,190,mats.dark,x+side*.78,.045,-55);box(.035,.035,190,mat(0xe4f5ff,.2,.9),x+side*.78,.075,-55)}for(let i=0;i<58;i++){const sleeper=box(2.7,.17,.48,mat(i%2?0x62432e:0x795139),x,-.12,-i*3.25+3);sleepers.push({mesh:sleeper,z:-i*3.25+3})}}
 // City skyline and colorful low-rise buildings
 const buildingColors=[0xf1a45c,0x55a9a0,0xe66b68,0x6d91bc,0xe6c16c,0x6eaf77,0xc17da4];
 const movingBuildings=[];
@@ -58,7 +58,7 @@ for(let side of [-1,1])for(let i=0;i<14;i++){
 // Player model, viewed from behind
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,3.2);
 const torso=box(.72,.9,.42,mats.shirt,0,1.45,0,player);box(.18,.75,.47,mats.blue,-.2,1.48,.02,player);box(.18,.75,.47,mats.blue,.2,1.48,.02,player);
-box(.43,.48,.43,mats.skin,0,2.17,0,player);const hair= new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),mat(0x30271f));hair.position.set(0,2.35,0);player.add(hair);
+const head=box(.43,.48,.43,mats.skin,0,2.17,0,player);const hair= new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),mat(0x30271f));hair.position.set(0,2.35,0);player.add(hair);
 const backpack=box(.54,.65,.25,mat(0xe44c32),0,1.52,.32,player);
 const hoverboard=new THREE.Group();player.add(hoverboard);hoverboard.position.set(0,.12,.02);hoverboard.visible=false;
 const boardDeck=box(.82,.13,1.35,mat(0x12d6e8,.3,.35),0,0,0,hoverboard);boardDeck.rotation.x=-.04;
@@ -77,7 +77,7 @@ function makeBarrier(lane,z){let g=new THREE.Group();box(2.05,.8,.42,mat(0xe9423
 function makeCoins(lane,z){for(let i=0;i<7;i++){const g=new THREE.Group();let coin=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.12,24),mat(0xffca22,.25,.55));coin.rotation.x=Math.PI/2;g.add(coin);let inner=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,8,20),mat(0xffef8c));g.add(inner);g.position.set(laneX[lane],1.15,z-i*2.15);scene.add(g);coinObjects.push({mesh:g,lane,z:z-i*2.15,got:false})}}
 const laneX=[-3.1,0,3.1];let state='menu',score=0,coins=0,speed=17,spawn=2,clock=0,playerLane=1,jump=0,jumpV=0,slide=0,runTime=0,shake=0;
 function reset(){score=coins=0;speed=17;spawn=2;playerLane=1;jump=jumpV=slide=clock=runTime=0;loseHoverboard();for(const a of [...obstacles,...coinObjects,...trains])scene.remove(a.mesh);obstacles.length=coinObjects.length=trains.length=0;addTrain(-1,-18,0xf4f3e8);addTrain(1,-43,0xe63c3e);player.position.x=0;$('score').textContent='0';$('coins').textContent='0';}
-function act(a){if(state!=='run')return;if(a==='left')playerLane=Math.max(0,playerLane-1);if(a==='right')playerLane=Math.min(2,playerLane+1);if(a==='jump'&&jump===0){slide=0;jumpV=8.5}if(a==='slide'&&jump===0)slide=.38}
+function act(a){if(state!=='run')return;if(a==='left')playerLane=Math.max(0,playerLane-1);if(a==='right')playerLane=Math.min(2,playerLane+1);if(a==='jump'&&jump===0){slide=0;jumpV=8.5}if(a==='slide'&&jump===0)slide=2.88}
 
 let sx=0,sy=0,pointerStart=0,maxMove=0,lastTap=0;
 renderer.domElement.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;pointerStart=performance.now();maxMove=0});
@@ -97,9 +97,9 @@ $('start').onclick=()=>{if(state==='pause'){state='run';$('overlay').style.displ
 function gameOver(){state='over';$('overlay').style.display='grid';$('overlay').querySelector('.tag').textContent='RUN BEENDET';$('overlay').querySelector('h1').innerHTML='GAME<br><em>OVER!</em>';$('overlay').querySelector('p').textContent='Score: '+Math.floor(score)+' · Münzen: '+coins;$('start').textContent='↻ NOCHMAL'}
 function spawnStuff(){let lane=Math.floor(Math.random()*3);if(Math.random()<.48)makeCoins(lane,-105);else makeBarrier(lane,-105);if(Math.random()<.22)addTrain(lane-1,-145,Math.random()<.5?0xf4f3e8:0xe9433e)}
 function update(dt){if(state!=='run')return;clock+=dt;score+=dt*speed*5;speed=Math.min(29,speed+dt*.22);spawn-=dt;if(spawn<=0){spawnStuff();spawn=2.3+Math.random()*1.1}
-player.position.x+=(laneX[playerLane]-player.position.x)*Math.min(1,dt*13);if(jumpV||jump){jump+=jumpV*dt;jumpV-=22*dt;if(jump<=0){jump=0;jumpV=0}}if(slide>0)slide=Math.max(0,slide-dt);player.position.y=jump+(slide>0?-.45:0);
+player.position.x+=(laneX[playerLane]-player.position.x)*Math.min(1,dt*13);if(jumpV||jump){jump+=jumpV*dt;jumpV-=22*dt;if(jump<=0){jump=0;jumpV=0}}if(slide>0)slide=Math.max(0,slide-dt);player.position.y=jump+(slide>0?-.45:0);torso.position.y=1.45-(slide>0?.48:0);head.position.y=2.17-(slide>0?.62:0);
 if(hoverboardTime>0){hoverboardTime=Math.max(0,hoverboardTime-dt);hoverboard.visible=true;$('boardFill').style.width=(hoverboardTime/8*100)+'%';if(hoverboardTime===0)loseHoverboard()}
-runTime+=dt*speed*.55;legs.forEach((l,i)=>{l.rotation.x=Math.sin(runTime+(i*Math.PI))*0.72});arms.forEach((a,i)=>{a.rotation.x=Math.sin(runTime+(i*Math.PI)+Math.PI)*.65});
+runTime+=dt*speed*.55;legs.forEach((l,i)=>{l.rotation.x=Math.sin(runTime+(i*Math.PI))*0.72});arms.forEach((a,i)=>{a.rotation.x=slide>0?-.95:Math.sin(runTime+(i*Math.PI)+Math.PI)*.65});
 for(const o of obstacles){o.z+=speed*dt;o.mesh.position.z=o.z;if(!o.hit&&o.z>2.3&&o.z<4.2&&Math.abs(player.position.x-laneX[o.lane])<1.12){o.hit=true;let safe=o.type==='barrier'?jump>.82:slide>.3;if(!safe){if(hoverboardTime>0){loseHoverboard();o.mesh.visible=false}else{gameOver();return}}}}
 for(const o of coinObjects){o.z+=speed*dt;o.mesh.position.z=o.z;o.mesh.rotation.y+=dt*3;if(!o.got&&o.z>2&&o.z<4.3&&Math.abs(player.position.x-laneX[o.lane])<1.25){o.got=true;coins++;scene.remove(o.mesh)}}
 for(const t of trains){t.z+=speed*dt;t.mesh.position.z=t.z;if(t.z>3&&t.z<13&&Math.abs(player.position.x-t.lane*3.1)<1.45){if(hoverboardTime>0){loseHoverboard();t.mesh.visible=false}else{gameOver();return}}}
