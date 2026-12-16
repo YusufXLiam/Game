@@ -39,8 +39,22 @@ for(let side of [-1,1]){for(let i=0;i<19;i++){const z=-i*7-7,x=side*(8.7+(i%3)*1
 // Palms along the sidewalks
 const movingPalms=[];
 for(let side of [-1,1])for(let i=0;i<16;i++){let x=side*(7.5+(i%2)*.7),z=-i*9-5;const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(.16,.27,3.4,mat(0x87512c),0,1.35,0,g);for(let a=0;a<7;a++){let leaf=box(.16,.09,2.5,mat(a%2?0x169b59:0x29b968),Math.cos(a*Math.PI/3.5)*.8,3.05,Math.sin(a*Math.PI/3.5)*.8,g);leaf.rotation.y=a*Math.PI/3.5;leaf.rotation.x=-.25}movingPalms.push({mesh:g,z,side})}
-// Overhead poles and cables
-for(let side of [-1,1])for(let i=0;i<14;i++){let z=-i*13;box(.13,7,.13,mat(0x52636c),side*5.7,3.2,z);box(2.3,.12,.12,mat(0x52636c),side*4.7,6.1,z);const wire= new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,13,6),mat(0x354956));wire.position.set(side*4.7,6.25,z-6.5);wire.rotation.x=Math.PI/2;scene.add(wire)}
+// Overhead power masts and cables: each complete mast is grouped and scrolls toward the player.
+const movingMasts=[];
+for(let side of [-1,1])for(let i=0;i<14;i++){
+ const z=-i*13;
+ const mast=new THREE.Group();
+ mast.position.z=z;
+ scene.add(mast);
+ box(.16,7,.16,mat(0x52636c),side*5.7,3.2,0,mast);
+ box(2.3,.14,.14,mat(0x52636c),side*4.7,6.1,0,mast);
+ const insulator=box(.18,.22,.2,mat(0x293d4d),side*4.7,6.22,0,mast);
+ const wire=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,13,6),mat(0x354956));
+ wire.position.set(side*4.7,6.25,-6.5);
+ wire.rotation.x=Math.PI/2;
+ mast.add(wire);
+ movingMasts.push({mesh:mast,z});
+}
 // Player model, viewed from behind
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,3.2);
 const torso=box(.72,.9,.42,mats.shirt,0,1.45,0,player);box(.18,.75,.47,mats.blue,-.2,1.48,.02,player);box(.18,.75,.47,mats.blue,.2,1.48,.02,player);
@@ -94,6 +108,7 @@ for(let arr of [obstacles,coinObjects,trains])for(let i=arr.length-1;i>=0;i--)if
 for(const item of sleepers){item.z+=speed*dt;if(item.z>5)item.z-=188;item.mesh.position.z=item.z}
 for(const item of movingBuildings){item.z+=speed*dt;if(item.z>14)item.z-=140;item.mesh.position.z=item.z}
 for(const item of movingPalms){item.z+=speed*dt;if(item.z>14)item.z-=153;item.mesh.position.z=item.z}
+for(const item of movingMasts){item.z+=speed*dt;if(item.z>14)item.z-=182;item.mesh.position.z=item.z}
 $('score').textContent=Math.floor(score).toLocaleString('de-DE');$('coins').textContent=coins;
 }
 const clock3=new THREE.Clock();let last=performance.now();
