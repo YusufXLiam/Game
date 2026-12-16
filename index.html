@@ -65,7 +65,17 @@ const laneX=[-3.1,0,3.1];let state='menu',score=0,coins=0,speed=17,spawn=2,clock
 function reset(){score=coins=0;speed=17;spawn=2;playerLane=1;jump=jumpV=slide=clock=runTime=0;loseHoverboard();for(const a of [...obstacles,...coinObjects,...trains])scene.remove(a.mesh);obstacles.length=coinObjects.length=trains.length=0;addTrain(-1,-18,0xf4f3e8);addTrain(1,-43,0xe63c3e);player.position.x=0;$('score').textContent='0';$('coins').textContent='0';}
 function act(a){if(state!=='run')return;if(a==='left')playerLane=Math.max(0,playerLane-1);if(a==='right')playerLane=Math.min(2,playerLane+1);if(a==='jump'&&jump===0&&slide<=0)jumpV=8.5;if(a==='slide'&&jump===0)slide=.38}
 
-let sx=0,sy=0,lastTap=0;renderer.domElement.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});renderer.domElement.addEventListener('pointerup',e=>{let dx=e.clientX-sx,dy=e.clientY-sy;const moved=Math.max(Math.abs(dx),Math.abs(dy));if(moved<24){const now=performance.now();if(now-lastTap<320){activateHoverboard();lastTap=0}else lastTap=now;return}lastTap=0;if(Math.abs(dx)>Math.abs(dy))act(dx>0?'right':'left');else act(dy<0?'jump':'slide')});
+let sx=0,sy=0,pointerStart=0,maxMove=0,lastTap=0;
+renderer.domElement.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;pointerStart=performance.now();maxMove=0});
+renderer.domElement.addEventListener('pointermove',e=>{if(!pointerStart)return;maxMove=Math.max(maxMove,Math.hypot(e.clientX-sx,e.clientY-sy))});
+renderer.domElement.addEventListener('pointerup',e=>{
+ const dx=e.clientX-sx,dy=e.clientY-sy,moved=Math.max(maxMove,Math.hypot(dx,dy)),duration=performance.now()-pointerStart;
+ pointerStart=0;
+ // Any swipe cancels tap detection, so an up-swipe followed by a down-swipe can never trigger the board.
+ if(moved>=35){lastTap=0;if(Math.abs(dx)>Math.abs(dy))act(dx>0?'right':'left');else act(dy<0?'jump':'slide');return}
+ // Only two short, stationary taps count as a double tap.
+ if(duration>0&&duration<250){const now=performance.now();if(lastTap&&now-lastTap<300){activateHoverboard();lastTap=0}else lastTap=now}else lastTap=0;
+});
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')act('left');if(k==='arrowright'||k==='d')act('right');if(k==='arrowup'||k==='w'||k===' ')act('jump');if(k==='arrowdown'||k==='s')act('slide');if(k==='p'||k==='escape')pause()});
 function start(){reset();state='run';$('overlay').style.display='none'}
 function pause(){if(state==='run'){state='pause';$('overlay').style.display='grid';$('overlay').querySelector('.tag').textContent='PAUSE';$('overlay').querySelector('h1').innerHTML='TAKE<br><em>A BREAK</em>';$('overlay').querySelector('p').textContent='Dein Run wartet auf dich.';$('start').textContent='▶ WEITER'}else if(state==='pause'){state='run';$('overlay').style.display='none';last=performance.now()}}
